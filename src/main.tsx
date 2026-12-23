@@ -1,4 +1,5 @@
-import Admin from "./Admin";
+import Provider from "./Campus";
+import Admin, { samples } from "./Admin";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
@@ -12,26 +13,37 @@ function Workspace() {
     return () => window.removeEventListener("hashchange", update);
   }, []);
   const mobile = hash === "#mobile" || (innerWidth < 760 && hash !== "#admin");
+  const [visited, visit] = React.useState(mobile);
+  React.useEffect(() => {
+    if (mobile) visit(true);
+  }, [mobile]);
   return (
     <>
       <div hidden={mobile}>
         <Admin />
       </div>
-      {mobile && (
+      <div hidden={!mobile} className={mobile ? "contents" : ""}>
         <>
-          <App />
-          {innerWidth >= 760 && (
-            <a className="fixed left-6 top-6 text-blue-700" href="#admin">
+          {visited && <App />}
+          {mobile && (
+            <a
+              className={
+                innerWidth >= 760 ? "fixed left-6 top-6 text-blue-700" : "mx-auto text-blue-700"
+              }
+              href="#admin"
+            >
               Back to dashboard
             </a>
           )}
         </>
-      )}
+      </div>
     </>
   );
 }
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <Workspace />
+    <Provider initial={samples}>
+      <Workspace />
+    </Provider>
   </React.StrictMode>,
 );

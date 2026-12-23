@@ -1,3 +1,4 @@
+import { useCampus } from "./Campus";
 import University, { departments } from "./University";
 import { Status, CategoryIcon, feedback } from "./Feedback";
 import { useState } from "react";
@@ -154,7 +155,7 @@ const volumes = [
   19, 25, 16, 22, 31, 26, 15, 20, 28, 19, 24, 33, 29, 21, 18, 23, 30, 25, 13, 21, 26, 18, 32, 26,
   17, 24, 29, 21, 15, 22,
 ];
-const samples = Array.from({ length: 60 }, (_, age) =>
+export const samples = Array.from({ length: 60 }, (_, age) =>
   Array.from({ length: volumes[age % 30] }, (_, j) => {
     const k = age * 37 + j,
       v = (k * 31 + age * 13) % 100,
@@ -177,7 +178,11 @@ const samples = Array.from({ length: 60 }, (_, age) =>
 )
   .flat()
   .map((x, i) => ({ ...x, id: "CF-" + (3842 - i) }));
-type Report = (typeof samples)[number];
+export type Report = (typeof samples)[number] & {
+  description?: string;
+  photo?: string;
+  mine?: boolean;
+};
 function curve(data: number[], w: number, h: number, max: number) {
   const dx = w / (data.length - 1);
   return data
@@ -229,29 +234,14 @@ function Plot({ data, color, id }: { data: number[]; color: string; id: number }
   );
 }
 export default function Admin() {
+  const { reports, save, announcements, publish } = useCampus();
   const [page, setPage] = useState(0),
     [collapsed, collapse] = useState(false),
     [days, setDays] = useState(30),
-    [reports, save] = useState(samples),
     [selected, select] = useState(""),
     [filters, set] = useState<Record<string, string>>({}),
     [offset, skip] = useState(0),
     [popup, pop] = useState(false),
-    [announcements, publish] = useState([
-      [
-        "Library hours extended",
-        "All students",
-        date(0),
-        "The library stays open until midnight during finals.",
-      ],
-      ["North gate maintenance", "Everyone", date(1), "Please use the east entrance this weekend."],
-      [
-        "Campus Wi-Fi upgrade",
-        "Everyone",
-        date(3),
-        "Expect brief interruptions on Sunday from 6 to 8 AM.",
-      ],
-    ]),
     [writing, write] = useState(false),
     [rejecting, reject] = useState(false);
   const r = reports.find((x) => x.id === selected),
@@ -302,7 +292,11 @@ export default function Admin() {
           [
             "ID,Title,Category,Building,Priority,Status,Date",
             ...(page ? rows : recent).map((x) =>
-              [x.id, x.title, x.category, x.building, x.priority, x.status, iso(x.age)].join(","),
+              [x.id, x.title, x.category, x.building, x.priority, x.status, iso(x.age)]
+                .map(
+                  (value) => `"${/^[=+@-]/.test(value) ? "'" : ""}${value.replaceAll('"', '""')}"`,
+                )
+                .join(","),
             ),
           ].join("\n"),
         ],
@@ -430,6 +424,7 @@ export default function Admin() {
           className="mobilelink"
           title="Mobile app"
           onClick={() => {
+            open(0);
             location.hash = "mobile";
           }}
         >
@@ -529,11 +524,14 @@ export default function Admin() {
               <strong>{r.title}</strong>
               <Status status={r.status} />
               <p>
-                {r.category} · {r.priority} priority · {r.building}, {r.room}
+                {r.category} · {r.priority} priority · {r.building}
+                {r.room && ", " + r.room}
               </p>
               <p>
                 Reported by {r.user} on {iso(r.age)}
               </p>
+              {r.description && <p>{r.description}</p>}
+              {r.photo && <img width="360" src={r.photo} alt={r.title} />}
               {r.id === "CF-3842" && (
                 <>
                   <p>The projector powers on but shows a blank screen when connected via HDMI.</p>
@@ -635,7 +633,11 @@ export default function Admin() {
                         <span>{n}</span>
                       </div>
                     ))}
-                    <Plot data={period.map((n) => volumes[n])} color={colors[0]} id={5} />
+                    <Plot
+                      data={period.map((n) => reports.filter((x) => x.age === n).length)}
+                      color={colors[0]}
+                      id={5}
+                    />
                     <section className="axis">
                       {period
                         .filter((_, i) => i % Math.ceil(days / 6) === 0 || i === days - 1)
@@ -680,7 +682,7 @@ export default function Admin() {
                 />
                 {Object.entries({
                   category: categories,
-                  building: buildings,
+                  building: Array.from(new Set(reports.map((x) => x.building))),
                   priority: priorities,
                   status: statuses,
                 }).map(([key, list]) => (

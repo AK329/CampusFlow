@@ -1,3 +1,4 @@
+import { useCampus } from "./Campus";
 import University, { Language, departments, useText } from "./University";
 import {
   Status as Badge,
@@ -27,19 +28,6 @@ import {
 const tabs = ["Home", "My Reports", "Notifications", "Profile"],
   categories = ["Lost & Found", "Lab Equipment", "Classroom", "Security"],
   stages = ["Pending", "Verified", "Assigned", "In Progress", "Resolved", "Closed", "Rejected"];
-const notices = [
-  [
-    "Library hours extended",
-    "2 hours ago",
-    "The main library will stay open until midnight Monday through Friday during finals.",
-  ],
-  [
-    "North gate maintenance",
-    "Yesterday",
-    "Use the east entrance while the north gate is closed for repairs this weekend.",
-  ],
-  ["Campus Wi-Fi upgrade", "3 days ago", "Expect brief interruptions Sunday between 6 and 8 AM."],
-];
 const samples = [
   "Projector not working",
   "Missing student ID",
@@ -322,13 +310,48 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
   const tr = useText();
   const [page, go] = useState("Home"),
     [cat, setCat] = useState("Classroom"),
-    [reports, setReports] = useState(samples),
-    [r, select] = useState(samples[0]),
+    [chosen, select] = useState(samples[0]),
     [filter, setFilter] = useState("All"),
-    [notice, setNotice] = useState(notices[0]),
+    [notice, setNotice] = useState<string[]>([]),
     [name, setName] = useState("Alex Morgan"),
     [role, setRole] = useState("Student"),
     [photo, setPhoto] = useState("");
+  const { reports: all, save, announcements: posted } = useCampus();
+  const notices = posted
+    .filter((n) => n[1] === "Everyone" || n[1] === (role === "Student" ? "All students" : "Staff"))
+    .map((n) => [n[0], n[2], n[3]]);
+  const submitted = all
+    .filter((x) => x.mine)
+    .map((x) => ({
+      ...x,
+      id: Number(x.id.slice(3)),
+      place: [x.building, x.room].filter(Boolean).join(" · "),
+      date: "Today",
+      description: x.description || "",
+      photo: x.photo || "",
+    }));
+  const reports = [...submitted, ...samples];
+  const currentReport = submitted.find((x) => x.id === chosen.id);
+  const r = currentReport ?? chosen;
+  const nextId = Number(all[0].id.slice(3)) + 1;
+  function submit(item: typeof chosen) {
+    const [building, ...parts] = item.place.split(" · ");
+    save([
+      {
+        ...item,
+        id: "CF-" + item.id,
+        category: cat,
+        building,
+        room: parts.join(" · "),
+        mine: true,
+        user: name,
+        age: 0,
+        team: "",
+        reason: "",
+      },
+      ...all,
+    ]);
+  }
   const auth = ["Login", "Register"].includes(page),
     emergency = cat === "Emergency",
     active =
@@ -602,6 +625,13 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
                 claim: "",
                 own: true,
               };
+              submit({
+                ...item,
+                id: nextId,
+                status: "Pending",
+                priority: "Normal",
+                title: item.side + ": " + item.title,
+              });
               setItems([item, ...items]);
               setTab(item.side);
               setQuery("");
@@ -699,7 +729,7 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
               const d = new FormData(e.currentTarget),
                 g = (k: string) => String(d.get(k));
               const item = {
-                id: reports[0].id + 1,
+                id: nextId,
                 status: "Pending",
                 date: "Today",
                 photo,
@@ -716,7 +746,7 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
                 priority: lab ? g("Urgency") : emergency ? "Urgent" : "Normal",
                 description: lab ? "Asset tag: " + g("Asset tag") : g("Description"),
               };
-              setReports([item, ...reports]);
+              submit(item);
               select(item);
               setFilter("All");
               if (!privateFlow) feedback(true);
@@ -814,12 +844,11 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
               <>
                 <p className="bg-blue-50 rounded-xl p-4">
                   {bn ? (
-                    "শুধু আপনি ও ক্যাম্পাস নিরাপত্তা কর্মীদের জন্য। এই ডেমোতে রিপোর্ট ব্রাউজারেই থাকে, কর্মীদের কাছে পাঠানো হয় না। সংবেদনশীল প্রমাণ দেবেন না।"
+                    "আপনি ও ডেমো অ্যাডমিন ড্যাশবোর্ড এই রিপোর্ট দেখতে পাবেন। এই ডেমোতে রিপোর্ট ব্রাউজারেই থাকে, কর্মীদের কাছে পাঠানো হয় না। সংবেদনশীল প্রমাণ দেবেন না।"
                   ) : (
                     <>
-                      Intended audience: you and Campus Security only. This demo keeps reports in
-                      this browser session and does not send them to staff. Avoid sensitive
-                      evidence.
+                      Visible to you and the demo admin dashboard. This demo keeps reports in this
+                      browser session and does not send them to staff. Avoid sensitive evidence.
                     </>
                   )}
                 </p>
@@ -851,7 +880,7 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
               const data = new FormData(e.currentTarget),
                 get = (k: string) => String(data.get(k));
               const item = {
-                id: reports[0].id + 1,
+                id: nextId,
                 title: get("Issue type"),
                 description: get("Description"),
                 place: get("Building") + " · Floor " + get("Floor") + " · Room " + get("Room"),
@@ -860,7 +889,7 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
                 date: "Today",
                 status: "Pending",
               };
-              setReports([item, ...reports]);
+              submit(item);
               select(item);
               setFilter("All");
               if (!privateFlow) feedback(true);
@@ -952,6 +981,11 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
             {r.photo && <Photo src={r.photo} alt={r.title} />}
             <h2>{r.place}</h2>
             <p>{r.description}</p>
+            {currentReport?.team && (
+              <p>
+                {tr("Department")}: {currentReport.team}
+              </p>
+            )}
             <h2>{tr("Status timeline")}</h2>
             {(r.status === "Rejected"
               ? ["Pending", "Rejected"]
@@ -963,7 +997,11 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
               </div>
             ))}
             {r.status === "Rejected" && (
-              <p>Reason: Duplicate of an existing maintenance request for room 204 (Sample).</p>
+              <p>
+                Reason:{" "}
+                {currentReport?.reason ||
+                  "Duplicate of an existing maintenance request for room 204 (Sample)."}
+              </p>
             )}
           </>
         )}
