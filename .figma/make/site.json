@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Helps students, teachers, and campus staff report campus issues, track repair progress, and stay informed about announcements and emergencies.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
