@@ -167,12 +167,23 @@ export function useText() {
   const bangla = useContext(Language);
   return (text: string) => (bangla ? (bn[text] ?? text) : text);
 }
-export default function University() {
+export default function University({ logo = true }: { logo?: boolean }) {
   const bangla = useContext(Language);
   return (
     <div className="university">
+      {logo && (
+        <img
+          className="vuLogo"
+          src="/varendra.png"
+          width={600}
+          height={155}
+          alt="Varendra University"
+        />
+      )}
       <strong>CampusFlow</strong>
-      <small>{bangla ? "বরেন্দ্র বিশ্ববিদ্যালয়, রাজশাহী" : "Varendra University, Rajshahi"}</small>
+      {!logo && (
+        <small>{bangla ? "বরেন্দ্র বিশ্ববিদ্যালয়, রাজশাহী" : "Varendra University, Rajshahi"}</small>
+      )}
     </div>
   );
 }

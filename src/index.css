@@ -31,7 +31,8 @@
     font:
       15px/1.45 "Inter Variable",
       sans-serif;
-    --blue: #2563eb;
+    --primary: #ad5019;
+    --primary-soft: #fff1e6;
   }
   article {
     width: min(100%, 412px);
@@ -89,7 +90,7 @@
     opacity: 0.95;
   }
   .brand {
-    color: var(--blue);
+    color: var(--primary);
     font-size: 23px;
     font-weight: 750;
     letter-spacing: -0.9px;
@@ -98,8 +99,8 @@
   }
   .avatar,
   i {
-    background: #eaf2ff;
-    color: var(--blue);
+    background: var(--primary-soft);
+    color: var(--primary);
     display: grid;
     place-items: center;
     width: 48px;
@@ -142,7 +143,7 @@
   }
   h2 button {
     font-size: 14px;
-    color: var(--blue);
+    color: var(--primary);
     margin: -8px 0;
   }
   p,
@@ -159,7 +160,7 @@
     margin-top: 3px;
   }
   .primary {
-    background: var(--blue);
+    background: var(--primary);
     color: white;
     border-radius: 12px;
     justify-content: center;
@@ -208,7 +209,7 @@
     font-size: 12px;
   }
   .active {
-    color: var(--blue);
+    color: var(--primary);
   }
   footer {
     margin: 8px auto;
@@ -264,7 +265,7 @@
   background: #75839a;
 }
 .toggle:checked {
-  background: var(--blue);
+  background: var(--primary);
 }
 .toggle:before {
   content: "";
@@ -328,11 +329,11 @@ article button[aria-label="Back"] {
   margin-left: -8px;
 }
 article .bg-blue-600 {
-  background: var(--blue);
+  background: var(--primary);
 }
 article .text-blue-700,
 #root a.text-blue-700 {
-  color: var(--blue);
+  color: var(--primary);
 }
 #root a.text-blue-700 {
   display: flex;
@@ -406,8 +407,8 @@ article .sound {
   border-radius: 24px;
   padding: 5px 10px;
   gap: 6px;
-  color: var(--blue);
-  background: #eff6ff;
+  color: var(--primary);
+  background: var(--primary-soft);
 }
 article .status {
   margin-top: 8px;
@@ -468,7 +469,7 @@ article main,
   align-items: center;
   gap: 16px;
   height: 48px;
-  color: var(--blue);
+  color: var(--primary);
   animation: enter 180ms both;
 }
 .step:has(+ .step):after {
@@ -564,7 +565,7 @@ article:lang(bn) :is(h1, h2, small, button) {
 }
 .university {
   line-height: 1.25;
-  color: var(--blue);
+  color: var(--primary);
   letter-spacing: normal;
 }
 .university strong,
@@ -580,12 +581,27 @@ article:lang(bn) :is(h1, h2, small, button) {
   letter-spacing: normal;
   color: #475569;
 }
-.admin .logo {
-  height: 88px;
-  padding-left: 4px;
+article .bg-blue-50 {
+  background: var(--primary-soft);
 }
-.admin .logo .university small {
-  font-size: 11px;
+.vuLogo {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  margin: 0 auto 16px;
+  border-radius: 0;
+}
+.brand .university:has(.vuLogo),
+.splash .university {
+  width: min(100%, 316px);
+  margin: 24px auto;
+  text-align: center;
+}
+.splash .university {
+  width: min(84%, 336px);
+  margin: 0;
+  animation: enter 250ms ease-out;
 }
 .splash {
   align-items: center;
@@ -593,15 +609,24 @@ article:lang(bn) :is(h1, h2, small, button) {
   background: white;
   text-align: center;
 }
-.splash .university {
-  animation: enter 250ms ease-out;
-}
 .splash .university strong {
   font-size: 36px;
 }
-.splash .university small {
-  font-size: 16px;
-  margin-top: 8px;
+.admin .logo {
+  height: 112px;
+  padding: 16px 0 0;
+  justify-content: center;
+}
+.admin .logo .university {
+  width: 100%;
+  text-align: center;
+}
+.admin .logo .vuLogo {
+  margin-bottom: 8px;
+}
+.admin .logo .university strong {
+  font-size: 17px;
+  letter-spacing: -0.4px;
 }
 .campusSecurity {
   display: flex;
@@ -617,21 +642,11 @@ article:lang(bn) :is(h1, h2, small, button) {
 .campusSecurity small {
   color: #475569;
 }
-.admin.mini .university {
+.admin.mini .logo strong {
   display: none;
 }
-.admin.mini .logo:before {
-  content: "VU";
-  font-size: 22px;
-  font-weight: 700;
-}
 @media (max-width: 1060px) {
-  .admin .university {
+  .admin .logo strong {
     display: none;
-  }
-  .admin .logo:before {
-    content: "VU";
-    font-size: 22px;
-    font-weight: 700;
   }
 }

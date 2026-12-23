@@ -420,7 +420,7 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
         <Connection />
         {page === "Home" || auth ? (
           <div className="brand">
-            <University />
+            <University logo={auth} />
             {!auth && (
               <button className="avatar" onClick={() => go("Profile")}>
                 {name
@@ -453,11 +453,11 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
               <svg
                 viewBox="0 0 150 100"
                 className="campus"
-                fill="#e6f0ff"
-                stroke="#8eb8ff"
+                fill="#faeadf"
+                stroke="#d39c7b"
                 strokeWidth="1.4"
               >
-                <circle cx="88" cy="65" r="53" fill="#f0f6ff" stroke="none" />
+                <circle cx="88" cy="65" r="53" fill="#fff6ef" stroke="none" />
                 <path d="M23 95V55H137V95ZM50 95V46H111V95M42 46L80 23L119 46ZM80 23V4l18 4-18 5M10 96H149" />
                 <circle cx="80" cy="37" r="4" fill="white" />
                 {[30, 40, 119, 129].map((x) => (
@@ -467,7 +467,7 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
                   <rect key={x} x={x} y="51" width="6" height="38" fill="white" />
                 ))}
                 <path d="M44 95v-5h73v5M16 95V78M140 95V76" />
-                <g fill="#bad5ff">
+                <g fill="#f2ceaf">
                   <ellipse cx="16" cy="72" rx="9" ry="15" />
                   <ellipse cx="140" cy="68" rx="9" ry="19" />
                 </g>

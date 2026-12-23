@@ -34,7 +34,7 @@ const pages = [
 ];
 const icons = [LayoutDashboard, ClipboardList, Users, Network, Building2, Monitor, Megaphone];
 const categories = ["Classroom", "Lab Equipment", "Lost & Found", "Security", "Emergency"],
-  colors = ["#2563eb", "#60a5fa", "#1e3a8a", "#94a3b8", "#bfdbfe"],
+  colors = ["#ad5019", "#e59b62", "#475569", "#94a3b8", "#f9d1a6"],
   statuses = ["Pending", "Verified", "Assigned", "In Progress", "Resolved", "Closed", "Rejected"],
   priorities = ["Normal", "High", "Low", "Urgent"];
 const people = [
@@ -599,7 +599,7 @@ export default function Admin() {
               <div className="metrics">
                 {groups.map((g, i) => {
                   const Icon = [ClipboardList, Clock3, LoaderCircle, CircleCheck][i],
-                    color = ["#2563eb", "#b45309", "#2563eb", "#15803d"][i];
+                    color = ["#ad5019", "#b45309", "#ad5019", "#15803d"][i];
                   return (
                     <div className="panel metric" key={i}>
                       <div>
