@@ -14,7 +14,7 @@ function useData(initial: Report[]) {
   const [email, login] = useState("");
   const user = accounts.find((x) => x.email === email);
   const canManage = user?.role === "Admin";
-  const access = canManage || user?.role === "Staff";
+  const access = canManage;
   function assign(target: string, role: string) {
     if (canManage && target !== email)
       setAccounts(accounts.map((x) => (x.email === target ? { ...x, role } : x)));

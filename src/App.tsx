@@ -1084,7 +1084,7 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
                 ]);
               } else if (!existing || password !== existing.password)
                 return showError("Check your email and password.");
-              window.location.hash = "mobile";
+              window.location.hash = existing?.role === "Admin" ? "admin" : "mobile";
               login(email);
             }}
           >
