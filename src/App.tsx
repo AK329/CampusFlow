@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useId, useRef, type FormEvent } from "react";
 import {
   House,
   ClipboardList,
@@ -85,6 +85,152 @@ function Card({ children, onClick }: any) {
     </button>
   );
 }
+function Connection() {
+  const [offline, setOffline] = useState(!navigator.onLine);
+  useEffect(() => {
+    const update = () => setOffline(!navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+  return offline ? (
+    <p role="status" className="bg-blue-50 rounded-xl p-3 mb-3">
+      No internet connection. You can still use this demo. Changes stay in this session only.
+    </p>
+  ) : null;
+}
+function Control({ name, type = "text" }: { name: string; type?: string }) {
+  const [error, setError] = useState("");
+  const id = useId();
+  function check(el: HTMLInputElement | HTMLTextAreaElement, show = true) {
+    const message = !el.value.trim()
+      ? "This field is required."
+      : el.validity.typeMismatch
+        ? "Enter a valid email address."
+        : el.validity.rangeOverflow
+          ? "Choose today or an earlier date."
+          : "";
+    el.setCustomValidity(message);
+    if (show) setError(message);
+  }
+  const props = {
+    name,
+    required: true,
+    "aria-invalid": !!error,
+    "aria-describedby": error ? id : undefined,
+    onInvalid: (e: FormEvent<HTMLInputElement | HTMLTextAreaElement>) => check(e.currentTarget),
+    onBlur: (e: FormEvent<HTMLInputElement | HTMLTextAreaElement>) => check(e.currentTarget),
+    onChange: (e: FormEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      check(e.currentTarget, !!error),
+  };
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+  return (
+    <>
+      {type === "textarea" ? (
+        <textarea {...props} rows={3} />
+      ) : (
+        <input {...props} type={type} max={type === "date" ? today : undefined} />
+      )}
+      {error && (
+        <small id={id} role="alert" className="font-semibold text-blue-800">
+          {error}
+        </small>
+      )}
+    </>
+  );
+}
+function Photo({ src, alt }: { src: string; alt: string }) {
+  const [state, setState] = useState("loading"),
+    [attempt, retry] = useState(0);
+  if (state === "error")
+    return (
+      <div role="alert">
+        <p>Could not load the photo.</p>
+        <button
+          className="text-blue-700"
+          onClick={() => {
+            retry(attempt + 1);
+            setState("loading");
+          }}
+        >
+          Try again
+        </button>
+      </div>
+    );
+  return (
+    <>
+      {state === "loading" && <p role="status">Loading photo…</p>}
+      <img
+        key={attempt}
+        src={src}
+        alt={alt}
+        onLoad={() => setState("ready")}
+        onError={() => setState("error")}
+      />
+    </>
+  );
+}
+function Attachment({
+  label,
+  photo,
+  setPhoto,
+}: {
+  label: string;
+  photo: string;
+  setPhoto: (value: string) => void;
+}) {
+  const [message, setMessage] = useState("");
+  return (
+    <>
+      <label>
+        <Camera className="inline" /> {label} (optional)
+        <input
+          type="file"
+          accept="image/*"
+          onChange={async (e) => {
+            const input = e.currentTarget,
+              file = input.files?.[0];
+            setPhoto("");
+            setMessage("");
+            input.setCustomValidity("");
+            if (!file) return;
+            input.setCustomValidity("Wait for the photo to load.");
+            setMessage("Loading photo…");
+            const url = URL.createObjectURL(file);
+            const image = new Image();
+            image.src = url;
+            try {
+              await image.decode();
+              if (input.isConnected && input.files?.[0] === file) {
+                setPhoto(url);
+                setMessage("");
+                input.setCustomValidity("");
+                return;
+              }
+            } catch {
+              if (input.isConnected && input.files?.[0] === file) {
+                input.value = "";
+                input.setCustomValidity("");
+                setMessage(
+                  "Could not open this photo. Choose a different image or continue without one.",
+                );
+              }
+            }
+            URL.revokeObjectURL(url);
+          }}
+        />
+      </label>
+      {message && <p role="status">{message}</p>}
+      {photo && <img src={photo} alt="Attachment" />}
+    </>
+  );
+}
 function Field({ label, options, type = "text" }: any) {
   return (
     <label>
@@ -96,7 +242,7 @@ function Field({ label, options, type = "text" }: any) {
           ))}
         </select>
       ) : (
-        <input required name={label} type={type} />
+        <Control name={label} type={type} />
       )}
     </label>
   );
@@ -135,7 +281,7 @@ function Description({ label = "Description" }) {
   return (
     <label>
       {label}
-      <textarea name="Description" required rows={3} />
+      <Control name="Description" type="textarea" />
     </label>
   );
 }
@@ -188,20 +334,15 @@ export default function App() {
     "Claim status": "Lost & Found",
   };
   const attachment = (
-    <>
-      <label>
-        <Camera className="inline" /> {cat === "Security" ? "Photo evidence" : "Photo"} (optional)
-        <input
-          type="file"
-          accept="image/*"
-          onChange={(e) =>
-            setPhoto(e.target.files?.[0] ? URL.createObjectURL(e.target.files[0]) : "")
-          }
-        />
-      </label>
-      {photo && <img src={photo} alt="Attachment" />}
-    </>
+    <Attachment
+      label={cat === "Security" ? "Photo evidence" : "Photo"}
+      photo={photo}
+      setPhoto={setPhoto}
+    />
   );
+  const request = useRef(0);
+  const locationFailed = ["Denied", "Unavailable"].includes(location);
+  const validPhone = /^\+?\d{3,15}$/.test(number.replaceAll(" ", ""));
   function start(c: string) {
     setCat(c);
     setPhoto("");
@@ -237,6 +378,7 @@ export default function App() {
         <BatteryFull />
       </header>
       <main key={page}>
+        <Connection />
         {page === "Home" || auth ? (
           <div className="brand">
             <GraduationCap size={33} strokeWidth={2.4} />
@@ -373,7 +515,13 @@ export default function App() {
               </>
             )}
             <h2>{tab === "My claims" ? "Claim status" : tab + " items"}</h2>
-            {!visible.length && <p>No matching items. Try another search or filter.</p>}
+            {!visible.length && (
+              <p>
+                {tab === "My claims"
+                  ? "No claims yet. Open a found item to submit a claim."
+                  : "No matching items. Try another search or filter."}
+              </p>
+            )}
             {visible.map((x) => (
               <Card
                 key={x.id}
@@ -440,7 +588,7 @@ export default function App() {
             <p>
               {current.kind} · {current.date}
             </p>
-            {current.photo && <img src={current.photo} alt={current.title} />}
+            {current.photo && <Photo src={current.photo} alt={current.title} />}
             <h2>{current.place}</h2>
             <p className="mb-5">{current.description}</p>
             {current.own ? (
@@ -500,7 +648,7 @@ export default function App() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (emergency && ["Locating…", "Unavailable"].includes(location)) return;
+              if (emergency && location === "Locating…") return;
               if (
                 emergency &&
                 !confirm("Confirm demo alert? No emergency services will be contacted.")
@@ -519,7 +667,9 @@ export default function App() {
                 place: lab
                   ? g("Lab") + " · Room " + g("Room")
                   : emergency
-                    ? location || "Location not shared"
+                    ? locationFailed
+                      ? "Location not shared"
+                      : location || "Location not shared"
                     : g("Location"),
                 priority: lab ? g("Urgency") : emergency ? "Urgent" : "Normal",
                 description: lab ? "Asset tag: " + g("Asset tag") : g("Description"),
@@ -547,16 +697,20 @@ export default function App() {
                     Campus Security number
                     <input
                       type="tel"
+                      value={number}
                       placeholder="Enter verified campus number"
                       onChange={(e) => setNumber(e.target.value)}
                     />
+                    {number && !validPhone && (
+                      <small role="alert">Enter 3–15 digits with an optional leading +.</small>
+                    )}
                   </label>
                 )}
                 {!securityNumber && (
                   <button
                     type="button"
                     className="primary disabled:opacity-50"
-                    disabled={!/^\+?[0-9 ]{3,18}$/.test(number.trim())}
+                    disabled={!validPhone}
                     onClick={() => setSecurityNumber(number.trim())}
                   >
                     Set Campus Security number
@@ -573,18 +727,27 @@ export default function App() {
                     className="toggle"
                     role="switch"
                     type="checkbox"
-                    checked={!!location}
+                    checked={!!location && !locationFailed}
                     onChange={(e) => {
+                      const token = ++request.current;
                       if (!e.target.checked) {
                         setLocation("");
                         return;
                       }
                       setLocation("Locating…");
-                      const fail = () =>
-                        setLocation((old) => (old === "Locating…" ? "Unavailable" : old));
+                      const fail = (error?: GeolocationPositionError) =>
+                        token === request.current &&
+                        setLocation((old) =>
+                          old === "Locating…"
+                            ? error?.code === 1
+                              ? "Denied"
+                              : "Unavailable"
+                            : old,
+                        );
                       if (!navigator.geolocation) return fail();
                       navigator.geolocation.getCurrentPosition(
                         ({ coords }) =>
+                          token === request.current &&
                           setLocation((old) =>
                             old === "Locating…"
                               ? coords.latitude.toFixed(5) + ", " + coords.longitude.toFixed(5)
@@ -597,10 +760,12 @@ export default function App() {
                   />
                 </label>
                 {location && (
-                  <small>
-                    {location === "Unavailable"
-                      ? "Location unavailable. Turn off sharing and describe your location above."
-                      : location}
+                  <small role="status">
+                    {location === "Denied"
+                      ? "Location permission denied. Allow location in site settings and switch sharing back on, or describe your location above."
+                      : location === "Unavailable"
+                        ? "Location unavailable. Switch sharing back on to retry or describe your location above."
+                        : location}
                   </small>
                 )}
               </>
@@ -638,7 +803,7 @@ export default function App() {
               </>
             )}
             {attachment}
-            {!emergency || !["Locating…", "Unavailable"].includes(location) ? (
+            {!emergency || !(location === "Locating…") ? (
               <Button danger={emergency}>{emergency ? "Send Alert" : "Submit report"}</Button>
             ) : null}
           </form>
@@ -686,20 +851,10 @@ export default function App() {
             />
             <label>
               Description
-              <textarea name="Description" required rows={3} />
+              <Control name="Description" type="textarea" />
             </label>
             <Field label="Priority" options={emergency ? ["Urgent"] : ["Normal", "High", "Low"]} />
-            <label>
-              <Camera className="inline" /> Photo (optional)
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) =>
-                  setPhoto(e.target.files?.[0] ? URL.createObjectURL(e.target.files[0]) : "")
-                }
-              />
-            </label>
-            {photo && <img src={photo} alt="Attachment" />}
+            {attachment}
             <Button danger={emergency}>{emergency ? "Submit demo report" : "Submit report"}</Button>
           </form>
         )}
@@ -725,6 +880,14 @@ export default function App() {
                 </option>
               ))}
             </select>
+            {filter !== "All" && !reports.some((x) => x.status === filter) && (
+              <>
+                <p>No reports with this status.</p>
+                <button className="text-blue-700" onClick={() => setFilter("All")}>
+                  Show all reports
+                </button>
+              </>
+            )}
             {reports
               .filter((x) => filter === "All" || filter === x.status)
               .map((x) => (
@@ -747,7 +910,7 @@ export default function App() {
             <p>
               CF-{r.id} · {r.date} · {r.priority} priority
             </p>
-            {r.photo && <img src={r.photo} alt={r.title} />}
+            {r.photo && <Photo src={r.photo} alt={r.title} />}
             <h2>{r.place}</h2>
             <p>{r.description}</p>
             <h2>Status timeline</h2>
