@@ -1,3 +1,4 @@
+import { Status, CategoryIcon, feedback } from "./Feedback";
 import { useState } from "react";
 import {
   GraduationCap,
@@ -33,7 +34,7 @@ const pages = [
 ];
 const icons = [LayoutDashboard, ClipboardList, Users, Network, Building2, Monitor, Megaphone];
 const categories = ["Classroom", "Lab Equipment", "Lost & Found", "Security", "Emergency"],
-  colors = ["#2864ee", "#62a1ff", "#25b9b1", "#9b81ee", "#ffb54a"],
+  colors = ["#2563eb", "#60a5fa", "#1e3a8a", "#94a3b8", "#bfdbfe"],
   statuses = ["Pending", "Verified", "Assigned", "In Progress", "Resolved", "Closed", "Rejected"],
   priorities = ["Normal", "High", "Low", "Urgent"];
 const people = [
@@ -353,13 +354,18 @@ export default function Admin() {
                 <button className="link">#{x.id}</button>
               </td>
               <td className="issue">{x.title}</td>
-              <td>{x.category}</td>
+              <td>
+                <span className="category">
+                  <CategoryIcon name={x.category} />
+                  {x.category}
+                </span>
+              </td>
               <td>
                 <span className={"dot p" + priorities.indexOf(x.priority)} />
                 {x.priority}
               </td>
               <td>
-                <span className={"tag s" + statuses.indexOf(x.status)}>{x.status}</span>
+                <Status status={x.status} />
               </td>
               <td>
                 {date(x.age)}, {day(x.age).getFullYear()}
@@ -387,7 +393,16 @@ export default function Admin() {
     </div>
   );
   return (
-    <div className={"admin " + (collapsed ? "mini" : "")}>
+    <div
+      onClickCapture={(e) => {
+        if (
+          !["Emergency", "Security"].includes(r?.category || "") &&
+          (e.target as Element).closest("button.blueBtn")
+        )
+          feedback();
+      }}
+      className={"admin " + (collapsed ? "mini" : "")}
+    >
       <aside>
         <div className="logo">
           <GraduationCap />
@@ -428,12 +443,14 @@ export default function Admin() {
         <div className="toolbar">
           <button aria-label="Toggle sidebar" onClick={() => collapse(!collapsed)}>
             <PanelLeft />
+            <span className="toolbarLabel">Menu</span>
           </button>
           <b />
           Administration <ChevronRight />
           <span>{r ? "Report details" : pages[page]}</span>
           <button className="alerts" aria-label="Notifications" onClick={() => pop(!popup)}>
             <Bell />
+            <span className="toolbarLabel">Notifications</span>
           </button>
           <b />
           <div className="initials">JD</div>
@@ -458,7 +475,7 @@ export default function Admin() {
             </div>
           )}
         </div>
-        <div className="content">
+        <div className="content" key={r?.id || page}>
           <div className="heading">
             <div>
               <h1>{r ? "Report details" : pages[page]}</h1>
@@ -512,7 +529,7 @@ export default function Admin() {
           {r ? (
             <div className="panel detail">
               <strong>{r.title}</strong>
-              <span className={"tag s" + statuses.indexOf(r.status)}>{r.status}</span>
+              <Status status={r.status} />
               <p>
                 {r.category} · {r.priority} priority · {r.building}, {r.room}
               </p>
@@ -584,7 +601,7 @@ export default function Admin() {
               <div className="metrics">
                 {groups.map((g, i) => {
                   const Icon = [ClipboardList, Clock3, LoaderCircle, CircleCheck][i],
-                    color = ["#2665ef", "#ed940e", "#8359eb", "#0ca477"][i];
+                    color = ["#2563eb", "#b45309", "#2563eb", "#15803d"][i];
                   return (
                     <div className="panel metric" key={i}>
                       <div>
@@ -701,6 +718,7 @@ export default function Admin() {
                   onSubmit={(e) => {
                     e.preventDefault();
                     const d = new FormData(e.currentTarget);
+                    feedback(true);
                     publish([
                       [
                         String(d.get("title")),

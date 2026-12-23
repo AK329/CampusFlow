@@ -1,13 +1,12 @@
 .admin {
   --line: #e3e8f0;
-  --ink: #151f35;
-  --muted: #68768d;
+  --ink: #0f172a;
+  --muted: #64748b;
   --side: 232px;
-  background: #f6f8fc;
+  background: #f8fafc;
   color: var(--ink);
   font:
-    14px/1.45 Inter,
-    Arial,
+    14px/1.45 "Inter Variable",
     sans-serif;
   min-height: 100vh;
   min-width: 750px;
@@ -19,7 +18,6 @@
   width: 19px;
   height: 19px;
   flex: none;
-  stroke-width: 1.85;
 }
 .admin button,
 .admin select,
@@ -27,8 +25,8 @@
 .admin textarea {
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-height: 36px;
+  gap: 8px;
+  min-height: 48px;
   font-size: 13px;
   font-weight: 500;
   margin: 0;
@@ -38,7 +36,7 @@
 .admin button:hover {
   filter: brightness(0.94);
   background-color: #eef4ff;
-  color: #185deb;
+  color: #2563eb;
 }
 .admin aside {
   position: fixed;
@@ -46,21 +44,21 @@
   width: var(--side);
   background: white;
   border-right: 1px solid var(--line);
-  padding: 0 16px 18px;
+  padding: 0 16px 16px;
   display: flex;
   flex-direction: column;
   overflow: auto;
 }
 .admin .logo,
 .toolbar {
-  height: 74px;
+  height: 72px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
 }
 .admin .logo {
-  gap: 9px;
-  color: #215fee;
+  gap: 8px;
+  color: #2563eb;
   padding-left: 9px;
 }
 .admin .logo span {
@@ -71,28 +69,27 @@
 .admin .logo svg {
   width: 34px;
   height: 34px;
-  stroke-width: 2.4;
 }
 .groupname {
   font-size: 10.5px;
   text-transform: uppercase;
-  color: #8290a6;
+  color: #64748b;
   font-weight: 650;
-  margin: 29px 14px 11px;
+  margin: 24px 12px 8px;
   letter-spacing: 1.2px !important;
 }
 .admin aside button {
   width: 100%;
-  gap: 13px;
-  padding: 0 14px;
-  height: 44px;
+  gap: 16px;
+  padding: 0 12px;
+  height: 48px;
   margin-bottom: 4px;
   color: #4c5a71;
   font-size: 14px;
 }
 .admin aside .chosen {
   background: #eaf1ff;
-  color: #185deb;
+  color: #2563eb;
   font-weight: 600;
 }
 .admin aside .mobilelink {
@@ -104,8 +101,8 @@
 .toolbar {
   background: white;
   border-bottom: 1px solid var(--line);
-  padding: 0 3%;
-  gap: 14px;
+  padding: 0 clamp(24px, 3vw, 48px);
+  gap: 8px;
   color: var(--muted);
   font-size: 13px;
   position: relative;
@@ -130,7 +127,7 @@
 }
 .initials {
   background: #e2edff;
-  color: #215bce;
+  color: #2563eb;
   font-weight: 650;
   border-radius: 50%;
   padding: 10px;
@@ -142,9 +139,9 @@
 .alerts:after {
   content: "";
   position: absolute;
-  right: 0;
-  top: 7px;
-  background: #2464f3;
+  right: 12px;
+  top: 12px;
+  background: #2563eb;
   border-radius: 50%;
   width: 8px;
   height: 8px;
@@ -153,12 +150,12 @@
 .dropdown {
   position: absolute;
   right: 5%;
-  top: 60px;
+  top: 64px;
   padding: 20px;
   z-index: 3;
 }
 .content {
-  padding: 29px 3% 45px;
+  padding: 32px clamp(24px, 3vw, 48px) 48px;
   max-width: 1650px;
   margin: auto;
 }
@@ -167,9 +164,9 @@
 .pager {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 23px;
+  margin-bottom: 24px;
 }
 .heading > div:first-child {
   margin-right: auto;
@@ -190,9 +187,9 @@
 .admin textarea {
   border: 1px solid #dce2ec;
   background: white;
-  padding: 0 14px;
-  height: 39px;
-  color: #344158;
+  padding: 0 12px;
+  height: 48px;
+  color: #0f172a;
 }
 .admin textarea {
   height: 100px;
@@ -200,9 +197,9 @@
 }
 .admin .blueBtn,
 .admin .blueBtn:hover {
-  background: #2463eb;
+  background: #2563eb;
   color: white;
-  border-color: #2463eb;
+  border-color: #2563eb;
 }
 .admin .blueBtn svg,
 .range svg,
@@ -215,7 +212,7 @@
 .range svg {
   position: absolute;
   left: 13px;
-  top: 10px;
+  top: 14px;
   pointer-events: none;
 }
 .range svg:last-child {
@@ -224,13 +221,13 @@
 }
 .range select {
   appearance: none;
-  padding: 0 37px;
+  padding: 0 40px;
   cursor: pointer;
 }
 .panel {
   background: white;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: 0 2px 4px #182c5004;
   min-width: 0;
 }
@@ -238,26 +235,26 @@
 .charts {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 19px;
-  margin-bottom: 20px;
+  gap: 24px;
+  margin-bottom: 24px;
 }
 .metric {
-  padding: 18px 20px;
+  padding: 16px 24px;
 }
 .metric > div {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 8px;
   font-weight: 500;
-  color: #536078;
+  color: #64748b;
 }
 .metric em {
   border-radius: 10px;
-  padding: 9px;
+  padding: 8px;
 }
 .metric > div + div {
   justify-content: space-between;
-  margin-top: 10px;
+  margin-top: 14px;
 }
 .admin .metric strong,
 .admin .ring strong {
@@ -275,11 +272,11 @@
   grid-template-columns: 1.45fr 1fr;
 }
 .panelhead {
-  height: 63px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 22px;
+  padding: 0 24px;
 }
 .admin strong {
   font-size: 17px;
@@ -296,7 +293,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #2864ee;
+  background: #2563eb;
   margin-right: 8px;
 }
 .graph {
@@ -322,7 +319,7 @@
 }
 .plot circle:hover {
   fill: white;
-  stroke: #2864ee;
+  stroke: #2563eb;
   stroke-width: 3;
 }
 .axis {
@@ -368,16 +365,16 @@
   display: flex;
   align-items: center;
   white-space: nowrap;
-  margin: 13px 0;
+  margin: 16px 0;
 }
 .legend b {
   margin-left: auto;
   padding-left: 9px;
-  color: #243149;
+  color: #0f172a;
   font-weight: 600;
 }
 .admin .link {
-  color: #205fed;
+  color: #2563eb;
   font-weight: 550;
 }
 .scroll {
@@ -392,23 +389,23 @@
 }
 .admin td,
 .admin th {
-  padding: 0 17px;
-  height: 55px;
+  padding: 0 16px;
+  height: 56px;
   border-top: 1px solid #eaf0f5;
   white-space: nowrap;
 }
 .admin td:first-child,
 .admin th:first-child {
-  padding-left: 22px;
+  padding-left: 24px;
 }
 .admin th {
   background: #f8fafc;
   height: 42px;
   font-weight: 550;
-  color: #637188;
+  color: #64748b;
   font-size: 12px;
 }
-.admin td svg {
+.admin td > svg {
   width: 16px;
   color: #8995a8;
 }
@@ -420,61 +417,35 @@
 }
 .issue,
 .admin td:first-child {
-  color: #1d293f;
+  color: #0f172a;
   font-weight: 550;
 }
 .p1,
 .p3 {
-  background: #ef7958;
+  background: #b45309;
 }
 .p2 {
   background: #94a3b8;
-}
-.tag {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 16px;
-  background: #eaf2ff;
-  color: #205dce;
-  font-size: 12px;
-  font-weight: 550;
-}
-.s0 {
-  background: #fff5dd;
-  color: #996004;
-}
-.s2 {
-  background: #f1ecff;
-  color: #7647c8;
-}
-.s4 {
-  background: #e1f8ef;
-  color: #087a54;
-}
-.s5,
-.s6 {
-  background: #edf0f6;
-  color: #495a70;
 }
 .actions {
   margin-top: 20px;
 }
 .pager {
   justify-content: flex-end;
-  margin: 15px;
+  margin: 16px;
 }
 .admin button:disabled {
   opacity: 0.4;
 }
 .detail {
   padding: 24px;
-  margin-bottom: 18px;
+  margin-bottom: 24px;
 }
-.detail .tag {
+.detail .status {
   margin-left: 12px;
 }
 .detail p {
-  margin: 15px 0;
+  margin: 16px 0;
 }
 .admin form {
   justify-items: start;
@@ -502,7 +473,7 @@
   }
   .metrics,
   .charts {
-    gap: 13px;
+    gap: 16px;
   }
   .charts {
     grid-template-columns: 1.22fr 1fr;
@@ -512,7 +483,7 @@
     gap: 5%;
   }
   .metric {
-    padding: 14px;
+    padding: 16px;
   }
   .admin td,
   .admin th {
@@ -537,7 +508,7 @@
     display: none;
   }
   .admin .logo {
-    margin-bottom: 20px;
+    margin-bottom: 24px;
   }
   .admin .charts {
     grid-template-columns: 1fr 1fr;
@@ -552,6 +523,17 @@
     font-size: 24px;
   }
   .axis span:nth-child(even) {
+    display: none;
+  }
+}
+@media (min-width: 1100px) {
+  .alerts:after {
+    right: auto;
+    left: 12px;
+  }
+}
+@media (max-width: 1099px) {
+  .toolbarLabel {
     display: none;
   }
 }

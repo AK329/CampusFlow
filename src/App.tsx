@@ -1,3 +1,11 @@
+import {
+  Status as Badge,
+  CategoryIcon,
+  SoundSetting,
+  feedback,
+  EmergencyButton,
+  Skeleton,
+} from "./Feedback";
 import { useState, useEffect, useId, useRef, type FormEvent } from "react";
 import {
   House,
@@ -5,11 +13,7 @@ import {
   Bell,
   UserRound,
   GraduationCap,
-  Siren,
   Search,
-  Microscope,
-  Presentation,
-  ShieldCheck,
   ChevronRight,
   ArrowLeft,
   Megaphone,
@@ -165,7 +169,7 @@ function Photo({ src, alt }: { src: string; alt: string }) {
     );
   return (
     <>
-      {state === "loading" && <p role="status">Loading photo…</p>}
+      {state === "loading" && <Skeleton />}
       <img
         key={attempt}
         src={src}
@@ -226,7 +230,7 @@ function Attachment({
           }}
         />
       </label>
-      {message && <p role="status">{message}</p>}
+      {message === "Loading photo…" ? <Skeleton /> : message && <p role="alert">{message}</p>}
       {photo && <img src={photo} alt="Attachment" />}
     </>
   );
@@ -247,9 +251,7 @@ function Field({ label, options, type = "text" }: any) {
     </label>
   );
 }
-function Badge({ status }: any) {
-  return <span className="badge">{status}</span>;
-}
+
 const types = ["All categories", "Electronics", "Personal items", "Cards", "Other"];
 const initialItems = [
   ["Student ID", "Cards", "Main Library", "Lost near the printers.", ""],
@@ -353,6 +355,8 @@ export default function App() {
     select(item);
     go("Report Details");
   }
+  const privateFlow = emergency || cat === "Security";
+  const silent = privateFlow && ["Report", "Report submitted", "Report Details"].includes(page);
   const announcements = notices.map((n) => (
     <Card
       key={n[0]}
@@ -371,7 +375,11 @@ export default function App() {
     </Card>
   ));
   return (
-    <article>
+    <article
+      onClickCapture={(e) => {
+        if (!silent && (e.target as Element).closest("button.primary:not(.danger)")) feedback();
+      }}
+    >
       <header>
         9:41 <Signal className="ml-auto" />
         <Wifi />
@@ -381,7 +389,7 @@ export default function App() {
         <Connection />
         {page === "Home" || auth ? (
           <div className="brand">
-            <GraduationCap size={33} strokeWidth={2.4} />
+            <GraduationCap size={33} />
             CampusFlow
             {!auth && (
               <button className="avatar" onClick={() => go("Profile")}>
@@ -395,7 +403,7 @@ export default function App() {
             )}
           </div>
         ) : (
-          <div className="flex items-center gap-3 mb-5">
+          <div className="flex items-center gap-2 mb-6">
             <button
               aria-label="Back"
               onClick={() => go(back[page] ?? (active === page ? "Home" : active))}
@@ -433,19 +441,14 @@ export default function App() {
                 </g>
               </svg>
             </section>
-            <Button danger onClick={() => start("Emergency")}>
-              <Siren size={28} />
-              Emergency
-              <ChevronRight className="ml-auto" />
-            </Button>
+            <EmergencyButton open={() => start("Emergency")} />
             <h2>Report an issue</h2>
-            <div className="grid grid-cols-2 gap-3">
-              {categories.map((c, i) => {
-                const Icon = [Search, Microscope, Presentation, ShieldCheck][i];
+            <div className="grid grid-cols-2 gap-4">
+              {categories.map((c) => {
                 return (
                   <button className="tile" key={c} onClick={() => start(c)}>
                     <i>
-                      <Icon size={25} />
+                      <CategoryIcon name={c} />
                     </i>
                     {c}
                   </button>
@@ -567,6 +570,7 @@ export default function App() {
               setQuery("");
               setArea(places[0]);
               setKind(types[0]);
+              feedback(true);
               setId(item.id);
               go("Item details");
             }}
@@ -590,7 +594,7 @@ export default function App() {
             </p>
             {current.photo && <Photo src={current.photo} alt={current.title} />}
             <h2>{current.place}</h2>
-            <p className="mb-5">{current.description}</p>
+            <p className="mb-6">{current.description}</p>
             {current.own ? (
               <Badge status="Your listing" />
             ) : (
@@ -607,6 +611,7 @@ export default function App() {
             onSubmit={(e) => {
               e.preventDefault();
               setItems(items.map((x) => (x.id === id ? { ...x, claim: "Submitted" } : x)));
+              feedback(true);
               go("Claim status");
             }}
           >
@@ -677,6 +682,7 @@ export default function App() {
               setReports([item, ...reports]);
               select(item);
               setFilter("All");
+              if (!privateFlow) feedback(true);
               go("Report submitted");
             }}
           >
@@ -721,7 +727,7 @@ export default function App() {
                   options={["Medical", "Fire", "Threat to safety", "Accident", "Other"]}
                 />
                 <Description />
-                <label className="flex items-center justify-between">
+                <label className="flex items-center justify-between min-h-12">
                   Share location
                   <input
                     className="toggle"
@@ -827,6 +833,7 @@ export default function App() {
               setReports([item, ...reports]);
               select(item);
               setFilter("All");
+              if (!privateFlow) feedback(true);
               go("Report submitted");
             }}
           >
@@ -837,7 +844,7 @@ export default function App() {
               </p>
             )}
             <Field label="Building" />
-            <div className="flex gap-3">
+            <div className="flex gap-4">
               <Field label="Floor" />
               <Field label="Room" />
             </div>
@@ -860,7 +867,7 @@ export default function App() {
         )}
         {page === "Report submitted" && (
           <div className="text-center mt-20">
-            <CircleCheck size={76} className="mx-auto text-blue-600 mb-6" />
+            <CircleCheck size={76} className="mx-auto successCheck mb-6" />
             <h1>Report ID: CF-{r.id}</h1>
             <p className="mb-6">Your report is pending review.</p>
             <Button onClick={() => details(r)}>View report</Button>
@@ -917,9 +924,9 @@ export default function App() {
             {(r.status === "Rejected"
               ? ["Pending", "Rejected"]
               : stages.slice(0, stages.indexOf(r.status) + 1)
-            ).map((s) => (
-              <div className="flex gap-3 py-2" key={s}>
-                <CircleCheck color="#1762ed" />
+            ).map((s, i) => (
+              <div className="step" style={{ animationDelay: `${i * 40}ms` }} key={s}>
+                <CircleCheck />
                 {s}
               </div>
             ))}
@@ -932,6 +939,7 @@ export default function App() {
           <>
             <h2>{name}</h2>
             <p className="mb-6">{role}</p>
+            <SoundSetting />
             <Button onClick={() => go("Login")}>Log out</Button>
           </>
         )}
