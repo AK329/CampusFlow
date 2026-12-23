@@ -278,7 +278,22 @@ export default function Admin() {
         : page === 6
           ? [["Title", "Audience", "Published", "Message"], ...announcements]
           : directories[page - 2];
-  function open(i: number) {
+  const [trail, setTrail] = useState<number[]>([]);
+  function previous() {
+    if (r) {
+      select("");
+      return;
+    }
+    if (writing) {
+      write(false);
+      return;
+    }
+    open(trail.at(-1) ?? 0, true);
+  }
+  function open(i: number, back = false) {
+    if (back) setTrail(trail.slice(0, -1));
+    else if (!i) setTrail([]);
+    else if (i !== page) setTrail([...trail, page]);
     setDrawer(false);
     setPage(i);
     select("");
@@ -459,8 +474,16 @@ export default function Admin() {
             <span className="toolbarLabel">Menu</span>
           </button>
           <b />
-          <span className="crumb">Administration</span> <ChevronRight />
-          <span>{r ? "Report details" : pages[page]}</span>
+          {(page !== 0 || r) && (
+            <>
+              <button onClick={previous}>
+                <ArrowLeft />
+                Back
+              </button>
+              <button onClick={() => open(0)}>Home</button>
+            </>
+          )}
+          <span className="panelTitle">{r ? "Report details" : pages[page]}</span>
           <button className="alerts" aria-label="Notifications" onClick={() => pop(!popup)}>
             <Bell />
             <span className="toolbarLabel">Notifications</span>

@@ -313,7 +313,7 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
   const [error, showError] = useState("");
   const name = user?.name || "",
     role = user?.role || "";
-  const [page, go] = useState(user ? "Home" : "Login"),
+  const [page, setPage] = useState(user ? "Home" : "Login"),
     [cat, setCat] = useState("Classroom"),
     [chosen, select] = useState(samples[0]),
     [filter, setFilter] = useState("All"),
@@ -387,12 +387,21 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
             .toLowerCase()
             .includes(query.trim().toLowerCase()),
     );
-  const back: Record<string, string> = {
-    "Item details": "Lost & Found",
-    "Report item": "Lost & Found",
-    "Claim item": "Item details",
-    "Claim status": "Lost & Found",
-  };
+  const trail = useRef<string[]>([]);
+  function go(next: string) {
+    if (next === page) return;
+    if (next === "Home" || next === "Login") trail.current = [];
+    else if (
+      !["Report", "Report item", "Claim item"].includes(page) ||
+      !["Report submitted", "Item details", "Claim status"].includes(next)
+    )
+      trail.current.push(page);
+    setPage(next);
+  }
+  function previous() {
+    showError("");
+    setPage(trail.current.pop() || (user ? "Home" : "Login"));
+  }
   const attachment = (
     <Attachment
       label={cat === "Security" ? "Photo evidence" : "Photo"}
@@ -445,6 +454,12 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
       </header>
       <main key={page}>
         <Connection />
+        {page === "Register" && (
+          <button className="flex items-center gap-2" onClick={previous}>
+            <ArrowLeft size={20} />
+            {bn ? "ফিরুন" : "Back"}
+          </button>
+        )}
         {page === "Home" || auth ? (
           <div className="brand">
             <University logo={auth} />
@@ -461,11 +476,9 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
           </div>
         ) : (
           <div className="flex items-center gap-2 mb-6">
-            <button
-              aria-label="Back"
-              onClick={() => go(back[page] ?? (active === page ? "Home" : active))}
-            >
-              <ArrowLeft />
+            <button aria-label="Back" onClick={previous}>
+              <ArrowLeft size={20} />
+              <span>{bn ? "ফিরুন" : "Back"}</span>
             </button>
             <h1>{page === "Report" ? tr(cat) + " " + tr("Report") : tr(page)}</h1>
           </div>
@@ -1049,7 +1062,9 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
               </div>
             </fieldset>
             <SoundSetting />
-            {access && <Button onClick={() => (window.location.hash = "admin")}>Admin Panel</Button>}
+            {access && (
+              <Button onClick={() => (window.location.hash = "admin")}>Admin Panel</Button>
+            )}
             <div className="mt-4" />
             <Button
               onClick={() => {

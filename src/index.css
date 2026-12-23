@@ -804,3 +804,19 @@ article .demo div {
     font-size: 13px;
   }
 }
+article button[aria-label="Back"] {
+  display: flex;
+  gap: 4px;
+  color: var(--primary);
+  padding-inline: 8px;
+  font-size: 14px;
+  flex: none;
+}
+@media (max-width: 640px) {
+  .toolbar .panelTitle {
+    display: none;
+  }
+  .admin .toolbar {
+    gap: 4px;
+  }
+}
