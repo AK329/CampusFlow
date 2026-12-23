@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @layer base {
   html {
@@ -6,7 +6,7 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+  :where(a, button, input, select, textarea, summary, [role="button"], [role="tab"]):focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
@@ -19,6 +19,245 @@
       animation-iteration-count: 1 !important;
       scroll-behavior: auto !important;
       transition-duration: 0.01ms !important;
+    }
+  }
+}
+@layer base {
+  body {
+    background: #edf2f9;
+    color: #14223b;
+    font:
+      15px/1.45 Arial,
+      sans-serif;
+    --blue: #155fe8;
+  }
+  article {
+    width: min(100%, 412px);
+    height: min(100dvh, 890px);
+    margin: auto;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 70px #193a691c;
+    overflow: hidden;
+  }
+  #root {
+    display: grid;
+    min-height: 100dvh;
+  }
+  @media (min-width: 500px) {
+    article {
+      border-radius: 30px;
+      height: min(96dvh, 890px);
+    }
+  }
+  header,
+  .brand,
+  h2,
+  .primary,
+  .card,
+  nav {
+    display: flex;
+    align-items: center;
+  }
+  header {
+    padding: 10px 24px;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  header svg {
+    width: 17px;
+    height: 17px;
+  }
+  main {
+    overflow: auto;
+    scrollbar-width: none;
+    flex: 1;
+    padding: 6px 21px 18px;
+    overflow-wrap: anywhere;
+  }
+  button {
+    cursor: pointer;
+    min-height: 44px;
+    font-weight: 600;
+  }
+  button:active {
+    opacity: 0.75;
+  }
+  .brand {
+    color: var(--blue);
+    font-size: 23px;
+    font-weight: 750;
+    letter-spacing: -0.9px;
+    gap: 8px;
+    margin-bottom: 17px;
+  }
+  .avatar,
+  i {
+    background: #eaf2ff;
+    color: var(--blue);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    flex: none;
+  }
+  .avatar {
+    margin-left: auto;
+    border-radius: 50%;
+    font-size: 15px;
+  }
+  section {
+    position: relative;
+    padding: 13px 0 23px;
+    isolation: isolate;
+  }
+  section h1 {
+    font-size: 29px;
+  }
+  .campus {
+    position: absolute;
+    right: -10px;
+    width: 39%;
+    bottom: 9px;
+    z-index: -1;
+  }
+  h1,
+  h2 {
+    font-weight: 700;
+    letter-spacing: -0.6px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  h2 {
+    font-size: 19px;
+    margin: 22px 0 12px;
+    justify-content: space-between;
+  }
+  h2 button {
+    font-size: 14px;
+    color: var(--blue);
+    margin: -9px 0;
+  }
+  p,
+  small {
+    color: #52617a;
+    font-weight: 400;
+  }
+  section p {
+    font-size: 14px;
+  }
+  small {
+    display: block;
+    font-size: 13px;
+    margin-top: 3px;
+  }
+  .primary {
+    background: var(--blue);
+    color: white;
+    border-radius: 15px;
+    justify-content: center;
+    gap: 13px;
+    padding: 16px 19px;
+    font-size: 17px;
+    width: 100%;
+  }
+  .danger {
+    background: #db2935;
+    font-size: 19px;
+    box-shadow: 0 5px 12px #db29351c;
+  }
+  .card,
+  .tile {
+    border: 1px solid #dfe6f1;
+    border-radius: 17px;
+    box-shadow: 0 3px 7px #14356408;
+    text-align: left;
+    padding: 15px;
+    width: 100%;
+    font-size: 15px;
+  }
+  .tile i {
+    margin-bottom: 10px;
+  }
+  .card {
+    gap: 12px;
+    margin-bottom: 11px;
+  }
+  .card div {
+    flex: 1;
+    min-width: 0;
+  }
+  nav {
+    border-top: 1px solid #e5eaf2;
+    padding: 11px 3px 6px;
+    box-shadow: 0 -4px 12px #14356405;
+  }
+  nav button {
+    width: 25%;
+    color: #617089;
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .active {
+    color: var(--blue);
+  }
+  footer {
+    margin: 9px auto;
+    width: 115px;
+    height: 4px;
+    border-radius: 6px;
+    background: #172033;
+  }
+  form {
+    display: grid;
+    gap: 16px;
+  }
+  label {
+    font-weight: 600;
+    min-width: 0;
+    flex: 1;
+  }
+  input,
+  textarea,
+  select {
+    display: block;
+    width: 100%;
+    border: 1px solid #ccd6e6;
+    border-radius: 11px;
+    padding: 12px;
+    margin-top: 6px;
+    font-weight: 400;
+  }
+  img {
+    border-radius: 16px;
+    margin-top: 14px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 13px;
+    background: #eaf2ff;
+    color: #134fbb;
+    border-radius: 20px;
+    padding: 5px 11px;
+    margin-top: 7px;
+    font-weight: bold;
+  }
+  @media (max-width: 385px) {
+    .campus {
+      width: 33%;
+    }
+    section p {
+      font-size: 13px;
+    }
+    .tile {
+      padding: 11px;
+      font-size: 14px;
     }
   }
 }
