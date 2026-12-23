@@ -352,6 +352,7 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
       ...all,
     ]);
   }
+  const profiles = useRef(new Map<string, { name: string; role: string; department: string }>());
   const auth = ["Login", "Register"].includes(page),
     emergency = cat === "Emergency",
     active =
@@ -1048,9 +1049,17 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
             onSubmit={(e) => {
               e.preventDefault();
               const data = new FormData(e.currentTarget);
-              setName(String(data.get("Name") || "Alex Morgan"));
-              if (data.has("Department")) setDepartment(String(data.get("Department")));
-              setRole(String(data.get("Role") || "Student"));
+              const email = String(data.get("Campus email")).trim().toLowerCase();
+              if (page === "Register")
+                profiles.current.set(email, {
+                  name: String(data.get("Name")),
+                  role: String(data.get("Role")),
+                  department: String(data.get("Department")),
+                });
+              const profile = profiles.current.get(email);
+              setName(profile?.name ?? "Alex Morgan");
+              setRole(profile?.role ?? "Student");
+              setDepartment(profile?.department ?? "CSE");
               go("Home");
             }}
           >
@@ -1060,7 +1069,22 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
               <>
                 <Field label="Name" />
                 <Field label="Department" options={departments} />
-                <Field label="Role" options={["Student", "Teacher", "Staff"]} />
+                <fieldset>
+                  <legend className="font-semibold mb-2">{tr("Role")}</legend>
+                  <div className="grid grid-cols-3 gap-2">
+                    {["Student", "Teacher", "Staff"].map((choice) => (
+                      <label key={choice} className="roleChoice">
+                        <input
+                          type="radio"
+                          name="Role"
+                          value={choice}
+                          defaultChecked={choice === "Student"}
+                        />
+                        {tr(choice)}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
               </>
             )}
             <Field label="Campus email" type="email" />
