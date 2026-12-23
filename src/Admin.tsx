@@ -1,7 +1,7 @@
+import University, { departments } from "./University";
 import { Status, CategoryIcon, feedback } from "./Feedback";
 import { useState } from "react";
 import {
-  GraduationCap,
   LayoutDashboard,
   ClipboardList,
   Users,
@@ -47,13 +47,7 @@ const people = [
     "James Wilson",
     "Nora Patel",
   ],
-  teams = [
-    "Facilities",
-    "IT Services",
-    "Campus Security",
-    "Student Affairs",
-    "Science & Technology",
-  ],
+  teams = departments,
   buildings = [
     "West Hall",
     "Science Center",
@@ -61,7 +55,7 @@ const people = [
     "East Hall",
     "Dining Commons",
     "Engineering Block",
-  ];
+  ].map((name) => name + " (Sample)");
 const directories = [
   [
     ["Name", "Email", "Role", "Department"],
@@ -69,12 +63,17 @@ const directories = [
       n,
       n.toLowerCase().replace(" ", ".") + "@campus.edu",
       i < 3 ? "Student" : i === 4 ? "Teacher" : "Staff",
-      teams[(i + 2) % 5],
+      teams[(i + 2) % teams.length],
     ]),
   ],
   [
     ["Department", "Lead", "Office", "Staff"],
-    ...teams.map((t, i) => [t, people[i + 3], buildings[i], String(12 + i * 7)]),
+    ...teams.map((t, i) => [
+      t,
+      people[(i + 3) % people.length],
+      buildings[i % buildings.length],
+      String(12 + i * 7),
+    ]),
   ],
   [
     ["Building", "Room", "Type", "Capacity"],
@@ -99,7 +98,7 @@ const directories = [
         "304",
         "Annex",
         "Lab 6",
-      ][i],
+      ][i] + " (Sample)",
       ["Lecture room", "Laboratory", "Study room", "Classroom", "Dining services", "Laboratory"][
         i % 6
       ],
@@ -125,7 +124,7 @@ const directories = [
         "Engineering Block · Lab 4",
         "Engineering Block · Lab 1",
         "Science Center · Lab 7",
-      ][i],
+      ][i] + " (Sample)",
       i < 2 ? "Needs maintenance" : "Operational",
     ]),
   ],
@@ -172,7 +171,7 @@ const samples = Array.from({ length: 60 }, (_, age) =>
       user: people[k % 8],
       team: s >= 2 && s <= 5 ? teams[[0, 4, 3, 2, 2][c]] : "",
       reason: s === 6 ? "Duplicate of an open report." : "",
-      room: ["204", "Lab 3", "Study 2", "105", "Main hall", "Lab 4"][b],
+      room: ["204", "Lab 3", "Study 2", "105", "Main hall", "Lab 4"][b] + " (Sample)",
     };
   }),
 )
@@ -405,8 +404,7 @@ export default function Admin() {
     >
       <aside>
         <div className="logo">
-          <GraduationCap />
-          <span>CampusFlow</span>
+          <University />
         </div>
         {pages.map((p, i) => {
           const Icon = icons[i];
@@ -486,7 +484,7 @@ export default function Admin() {
                       "Monitor campus reports and activity.",
                       "Review and manage campus issues.",
                       "Campus accounts and roles.",
-                      "Teams responsible for campus services.",
+                      "Academic departments at Varendra University.",
                       "Campus spaces and their capacity.",
                       "Track campus assets and condition.",
                       "Share updates with the campus community.",

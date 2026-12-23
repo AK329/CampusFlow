@@ -1,3 +1,4 @@
+@import "@fontsource-variable/noto-sans-bengali";
 @import "@fontsource-variable/inter";
 @import "tailwindcss";
 
@@ -552,5 +553,85 @@ article main,
   #root button:active,
   #root a.primary:active {
     transform: none;
+  }
+}
+article,
+article :lang(bn) {
+  font-family: "Inter Variable", "Noto Sans Bengali Variable", sans-serif;
+}
+article:lang(bn) :is(h1, h2, small, button) {
+  letter-spacing: normal;
+}
+.university {
+  line-height: 1.25;
+  color: var(--blue);
+  letter-spacing: normal;
+}
+.university strong,
+.admin .university strong {
+  display: block;
+  font-weight: 750;
+  font-size: 22px;
+  letter-spacing: -0.75px;
+}
+.university small {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: #475569;
+}
+.admin .logo {
+  height: 88px;
+  padding-left: 4px;
+}
+.admin .logo .university small {
+  font-size: 11px;
+}
+.splash {
+  align-items: center;
+  justify-content: center;
+  background: white;
+  text-align: center;
+}
+.splash .university {
+  animation: enter 250ms ease-out;
+}
+.splash .university strong {
+  font-size: 36px;
+}
+.splash .university small {
+  font-size: 16px;
+  margin-top: 8px;
+}
+.campusSecurity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: center;
+  border-radius: 12px;
+  padding: 12px;
+  background: #e2e8f0;
+  color: #475569;
+  cursor: not-allowed;
+}
+.campusSecurity small {
+  color: #475569;
+}
+.admin.mini .university {
+  display: none;
+}
+.admin.mini .logo:before {
+  content: "VU";
+  font-size: 22px;
+  font-weight: 700;
+}
+@media (max-width: 1060px) {
+  .admin .university {
+    display: none;
+  }
+  .admin .logo:before {
+    content: "VU";
+    font-size: 22px;
+    font-weight: 700;
   }
 }

@@ -1,3 +1,4 @@
+import { useText } from "./University";
 import { useEffect, useRef, useState } from "react";
 import {
   Clock3,
@@ -34,6 +35,7 @@ const symbols: Record<string, typeof Clock3> = {
   Found: PackageCheck,
 };
 export function Status({ status }: { status: string }) {
+  const tr = useText();
   const Icon = symbols[status] || FileText;
   const tone = ["Resolved", "Approved", "Found"].includes(status)
     ? "success"
@@ -45,7 +47,7 @@ export function Status({ status }: { status: string }) {
   return (
     <span className={"status " + tone}>
       <Icon aria-hidden />
-      {status}
+      {tr(status)}
     </span>
   );
 }
@@ -86,12 +88,13 @@ export function feedback(success = false) {
   }
 }
 export function SoundSetting() {
+  const tr = useText();
   const [on, set] = useState(enabled);
   const Icon = on ? Volume2 : VolumeX;
   return (
     <label className="sound">
       <Icon />
-      App sounds
+      {tr("App sounds")}
       <input
         type="checkbox"
         className="toggle"
@@ -115,6 +118,7 @@ export function Skeleton() {
 }
 
 export function EmergencyButton({ open }: { open: () => void }) {
+  const tr = useText();
   const [progress, set] = useState(0),
     frame = useRef(0);
   function cancel() {
@@ -176,7 +180,8 @@ export function EmergencyButton({ open }: { open: () => void }) {
     >
       <Siren size={28} />
       <span>
-        Emergency<small>Press and hold for 2 seconds</small>
+        {tr("Emergency")}
+        <small>{tr("Press and hold for 2 seconds")}</small>
       </span>
       <span
         aria-hidden

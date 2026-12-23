@@ -1,3 +1,4 @@
+import University, { Language, departments, useText } from "./University";
 import {
   Status as Badge,
   CategoryIcon,
@@ -12,7 +13,6 @@ import {
   ClipboardList,
   Bell,
   UserRound,
-  GraduationCap,
   Search,
   ChevronRight,
   ArrowLeft,
@@ -52,15 +52,16 @@ const samples = [
   title,
   id: 2048 - i,
   status: stages[[3, 0, 1, 2, 4, 5, 6][i]],
-  place: [
-    "West Hall · Floor 2 · Room 204",
-    "Main Library",
-    "Science Center · Lab 3",
-    "East Hall · 105",
-    "West Hall · 310",
-    "Dining Commons",
-    "West Hall · 204",
-  ][i],
+  place:
+    [
+      "West Hall · Floor 2 · Room 204",
+      "Main Library",
+      "Science Center · Lab 3",
+      "East Hall · 105",
+      "West Hall · 310",
+      "Dining Commons",
+      "West Hall · 204",
+    ][i] + " (Sample)",
   date: `May ${18 - i}`,
   priority: i ? "Normal" : "High",
   description: [
@@ -75,9 +76,10 @@ const samples = [
   photo: i ? "" : "/class.png",
 }));
 function Button({ children, onClick, danger = false }: any) {
+  const tr = useText();
   return (
     <button className={"primary " + (danger ? "danger" : "")} onClick={onClick}>
-      {children}
+      {typeof children === "string" ? tr(children) : children}
     </button>
   );
 }
@@ -90,6 +92,7 @@ function Card({ children, onClick }: any) {
   );
 }
 function Connection() {
+  const tr = useText();
   const [offline, setOffline] = useState(!navigator.onLine);
   useEffect(() => {
     const update = () => setOffline(!navigator.onLine);
@@ -102,11 +105,14 @@ function Connection() {
   }, []);
   return offline ? (
     <p role="status" className="bg-blue-50 rounded-xl p-3 mb-3">
-      No internet connection. You can still use this demo. Changes stay in this session only.
+      {tr(
+        "No internet connection. You can still use this demo. Changes stay in this session only.",
+      )}
     </p>
   ) : null;
 }
 function Control({ name, type = "text" }: { name: string; type?: string }) {
+  const tr = useText();
   const [error, setError] = useState("");
   const id = useId();
   function check(el: HTMLInputElement | HTMLTextAreaElement, show = true) {
@@ -117,8 +123,8 @@ function Control({ name, type = "text" }: { name: string; type?: string }) {
         : el.validity.rangeOverflow
           ? "Choose today or an earlier date."
           : "";
-    el.setCustomValidity(message);
-    if (show) setError(message);
+    el.setCustomValidity(tr(message));
+    if (show) setError(tr(message));
   }
   const props = {
     name,
@@ -150,12 +156,13 @@ function Control({ name, type = "text" }: { name: string; type?: string }) {
   );
 }
 function Photo({ src, alt }: { src: string; alt: string }) {
+  const tr = useText();
   const [state, setState] = useState("loading"),
     [attempt, retry] = useState(0);
   if (state === "error")
     return (
       <div role="alert">
-        <p>Could not load the photo.</p>
+        <p>{tr("Could not load the photo.")}</p>
         <button
           className="text-blue-700"
           onClick={() => {
@@ -163,7 +170,7 @@ function Photo({ src, alt }: { src: string; alt: string }) {
             setState("loading");
           }}
         >
-          Try again
+          {tr("Try again")}
         </button>
       </div>
     );
@@ -189,11 +196,12 @@ function Attachment({
   photo: string;
   setPhoto: (value: string) => void;
 }) {
+  const tr = useText();
   const [message, setMessage] = useState("");
   return (
     <>
       <label>
-        <Camera className="inline" /> {label} (optional)
+        <Camera className="inline" /> {tr(label)} ({tr("optional")})
         <input
           type="file"
           accept="image/*"
@@ -230,19 +238,22 @@ function Attachment({
           }}
         />
       </label>
-      {message === "Loading photo…" ? <Skeleton /> : message && <p role="alert">{message}</p>}
+      {message === "Loading photo…" ? <Skeleton /> : message && <p role="alert">{tr(message)}</p>}
       {photo && <img src={photo} alt="Attachment" />}
     </>
   );
 }
 function Field({ label, options, type = "text" }: any) {
+  const tr = useText();
   return (
     <label>
-      {label}
+      {tr(label)}
       {options ? (
         <select name={label}>
           {options.map((x: string) => (
-            <option key={x}>{x}</option>
+            <option key={x} value={x}>
+              {tr(x)}
+            </option>
           ))}
         </select>
       ) : (
@@ -270,7 +281,7 @@ const initialItems = [
 ].map(([title, kind, place, description, claim], id) => ({
   title,
   kind,
-  place,
+  place: place + " (Sample)",
   description,
   claim,
   id,
@@ -280,14 +291,35 @@ const initialItems = [
   date: `May ${18 - id}`,
 }));
 function Description({ label = "Description" }) {
+  const tr = useText();
   return (
     <label>
-      {label}
+      {tr(label)}
       <Control name="Description" type="textarea" />
     </label>
   );
 }
 export default function App() {
+  const [bn, setBn] = useState(false);
+  const [splash, show] = useState(true);
+  useEffect(() => {
+    const id = setTimeout(() => show(false), 1450);
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <Language.Provider value={bn}>
+      {splash ? (
+        <article className="splash">
+          <University />
+        </article>
+      ) : (
+        <Mobile bn={bn} setBn={setBn} />
+      )}
+    </Language.Provider>
+  );
+}
+function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void }) {
+  const tr = useText();
   const [page, go] = useState("Home"),
     [cat, setCat] = useState("Classroom"),
     [reports, setReports] = useState(samples),
@@ -314,8 +346,7 @@ export default function App() {
     [kind, setKind] = useState(types[0]),
     [area, setArea] = useState("All locations"),
     [location, setLocation] = useState(""),
-    [number, setNumber] = useState(""),
-    [securityNumber, setSecurityNumber] = useState("");
+    [department, setDepartment] = useState("CSE");
   const lab = cat === "Lab Equipment",
     places = ["All locations", ...new Set(items.map((x) => x.place))],
     current = items.find((x) => x.id === id)!,
@@ -344,7 +375,6 @@ export default function App() {
   );
   const request = useRef(0);
   const locationFailed = ["Denied", "Unavailable"].includes(location);
-  const validPhone = /^\+?\d{3,15}$/.test(number.replaceAll(" ", ""));
   function start(c: string) {
     setCat(c);
     setPhoto("");
@@ -376,6 +406,7 @@ export default function App() {
   ));
   return (
     <article
+      lang={bn ? "bn" : "en"}
       onClickCapture={(e) => {
         if (!silent && (e.target as Element).closest("button.primary:not(.danger)")) feedback();
       }}
@@ -389,8 +420,7 @@ export default function App() {
         <Connection />
         {page === "Home" || auth ? (
           <div className="brand">
-            <GraduationCap size={33} />
-            CampusFlow
+            <University />
             {!auth && (
               <button className="avatar" onClick={() => go("Profile")}>
                 {name
@@ -410,14 +440,16 @@ export default function App() {
             >
               <ArrowLeft />
             </button>
-            <h1>{page === "Report" ? cat + " Report" : page}</h1>
+            <h1>{page === "Report" ? tr(cat) + " " + tr("Report") : tr(page)}</h1>
           </div>
         )}
         {page === "Home" && (
           <>
             <section>
-              <h1>Hi, {name.split(" ")[0]}!</h1>
-              <p>What would you like to report?</p>
+              <h1>
+                {tr("Hi")}, {name.split(" ")[0]}!
+              </h1>
+              <p>{tr("What would you like to report?")}</p>
               <svg
                 viewBox="0 0 150 100"
                 className="campus"
@@ -442,7 +474,7 @@ export default function App() {
               </svg>
             </section>
             <EmergencyButton open={() => start("Emergency")} />
-            <h2>Report an issue</h2>
+            <h2>{tr("Report an issue")}</h2>
             <div className="grid grid-cols-2 gap-4">
               {categories.map((c) => {
                 return (
@@ -450,13 +482,14 @@ export default function App() {
                     <i>
                       <CategoryIcon name={c} />
                     </i>
-                    {c}
+                    {tr(c)}
                   </button>
                 );
               })}
             </div>
             <h2>
-              Campus announcements<button onClick={() => go("Notifications")}>View all</button>
+              {tr("Campus announcements")}
+              <button onClick={() => go("Notifications")}>{tr("View all")}</button>
             </h2>
             {announcements.slice(0, 2)}
           </>
@@ -481,7 +514,7 @@ export default function App() {
                   }
                   onClick={() => setTab(x)}
                 >
-                  {x}
+                  {tr(x)}
                 </button>
               ))}
             </div>
@@ -489,7 +522,7 @@ export default function App() {
               <>
                 <input
                   type="search"
-                  placeholder="Search items or locations"
+                  placeholder={tr("Search items or locations")}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
@@ -502,7 +535,9 @@ export default function App() {
                       onChange={(e) => (i ? setArea : setKind)(e.target.value)}
                     >
                       {list.map((x) => (
-                        <option key={x}>{x}</option>
+                        <option key={x} value={x}>
+                          {tr(x)}
+                        </option>
                       ))}
                     </select>
                   ))}
@@ -517,12 +552,14 @@ export default function App() {
                 </Button>
               </>
             )}
-            <h2>{tab === "My claims" ? "Claim status" : tab + " items"}</h2>
+            <h2>{tr(tab === "My claims" ? "Claim status" : tab + " items")}</h2>
             {!visible.length && (
               <p>
-                {tab === "My claims"
-                  ? "No claims yet. Open a found item to submit a claim."
-                  : "No matching items. Try another search or filter."}
+                {tr(
+                  tab === "My claims"
+                    ? "No claims yet. Open a found item to submit a claim."
+                    : "No matching items. Try another search or filter.",
+                )}
               </p>
             )}
             {visible.map((x) => (
@@ -590,7 +627,7 @@ export default function App() {
             <Badge status={current.side} />
             <h2>{current.title}</h2>
             <p>
-              {current.kind} · {current.date}
+              {tr(current.kind)} · {current.date}
             </p>
             {current.photo && <Photo src={current.photo} alt={current.title} />}
             <h2>{current.place}</h2>
@@ -627,7 +664,7 @@ export default function App() {
             <h2>{current.title}</h2>
             <Badge status={current.claim} />
             <p className="my-5">
-              {
+              {tr(
                 (
                   {
                     Submitted: "Your claim is waiting for review.",
@@ -636,8 +673,8 @@ export default function App() {
                       "Bring your student or staff ID to the library service desk for collection.",
                     Rejected: "The identifying details did not match the item.",
                   } as Record<string, string>
-                )[current.claim]
-              }
+                )[current.claim],
+              )}
             </p>
             <Button
               onClick={() => {
@@ -656,7 +693,7 @@ export default function App() {
               if (emergency && location === "Locating…") return;
               if (
                 emergency &&
-                !confirm("Confirm demo alert? No emergency services will be contacted.")
+                !confirm(tr("Confirm demo alert? No emergency services will be contacted."))
               )
                 return;
               const d = new FormData(e.currentTarget),
@@ -688,47 +725,31 @@ export default function App() {
           >
             {emergency ? (
               <>
-                <p>Demo alerts do not reach responders. For immediate help, call directly.</p>
+                <p>
+                  {tr("Demo alerts do not reach responders. For immediate help, call directly.")}
+                </p>
                 <a className="primary danger font-bold" href="tel:999">
                   <Phone />
-                  Call 999
+                  {tr("Call 999")}
                 </a>
-                {securityNumber ? (
-                  <a className="primary font-bold" href={"tel:" + securityNumber}>
-                    <Phone />
-                    Call Campus Security
-                  </a>
-                ) : (
-                  <label>
-                    Campus Security number
-                    <input
-                      type="tel"
-                      value={number}
-                      placeholder="Enter verified campus number"
-                      onChange={(e) => setNumber(e.target.value)}
-                    />
-                    {number && !validPhone && (
-                      <small role="alert">Enter 3–15 digits with an optional leading +.</small>
-                    )}
-                  </label>
-                )}
-                {!securityNumber && (
-                  <button
-                    type="button"
-                    className="primary disabled:opacity-50"
-                    disabled={!validPhone}
-                    onClick={() => setSecurityNumber(number.trim())}
-                  >
-                    Set Campus Security number
-                  </button>
-                )}
+                <a className="primary danger font-bold" href="tel:109">
+                  <Phone />
+                  {tr("Call 109")}
+                </a>
+                <button type="button" disabled className="campusSecurity">
+                  <Phone />
+                  <span>
+                    {tr("Campus Security")}
+                    <small>{tr("number to be added")}</small>
+                  </span>
+                </button>
                 <Field
                   label="Emergency type"
                   options={["Medical", "Fire", "Threat to safety", "Accident", "Other"]}
                 />
                 <Description />
                 <label className="flex items-center justify-between min-h-12">
-                  Share location
+                  {tr("Share location")}
                   <input
                     className="toggle"
                     role="switch"
@@ -767,11 +788,13 @@ export default function App() {
                 </label>
                 {location && (
                   <small role="status">
-                    {location === "Denied"
-                      ? "Location permission denied. Allow location in site settings and switch sharing back on, or describe your location above."
-                      : location === "Unavailable"
-                        ? "Location unavailable. Switch sharing back on to retry or describe your location above."
-                        : location}
+                    {tr(
+                      location === "Denied"
+                        ? "Location permission denied. Allow location in site settings and switch sharing back on, or describe your location above."
+                        : location === "Unavailable"
+                          ? "Location unavailable. Switch sharing back on to retry or describe your location above."
+                          : location,
+                    )}
                   </small>
                 )}
               </>
@@ -790,8 +813,15 @@ export default function App() {
             ) : (
               <>
                 <p className="bg-blue-50 rounded-xl p-4">
-                  Intended audience: you and Campus Security only. This demo keeps reports in this
-                  browser session and does not send them to staff. Avoid sensitive evidence.
+                  {bn ? (
+                    "শুধু আপনি ও ক্যাম্পাস নিরাপত্তা কর্মীদের জন্য। এই ডেমোতে রিপোর্ট ব্রাউজারেই থাকে, কর্মীদের কাছে পাঠানো হয় না। সংবেদনশীল প্রমাণ দেবেন না।"
+                  ) : (
+                    <>
+                      Intended audience: you and Campus Security only. This demo keeps reports in
+                      this browser session and does not send them to staff. Avoid sensitive
+                      evidence.
+                    </>
+                  )}
                 </p>
                 <Field
                   label="Concern type"
@@ -857,7 +887,7 @@ export default function App() {
               }
             />
             <label>
-              Description
+              {tr("Description")}
               <Control name="Description" type="textarea" />
             </label>
             <Field label="Priority" options={emergency ? ["Urgent"] : ["Normal", "High", "Low"]} />
@@ -868,8 +898,10 @@ export default function App() {
         {page === "Report submitted" && (
           <div className="text-center mt-20">
             <CircleCheck size={76} className="mx-auto successCheck mb-6" />
-            <h1>Report ID: CF-{r.id}</h1>
-            <p className="mb-6">Your report is pending review.</p>
+            <h1>
+              {tr("Report ID")}: CF-{r.id}
+            </h1>
+            <p className="mb-6">{tr("Your report is pending review.")}</p>
             <Button onClick={() => details(r)}>View report</Button>
           </div>
         )}
@@ -883,15 +915,15 @@ export default function App() {
             >
               {["All", ...stages].map((x) => (
                 <option key={x} value={x}>
-                  {x === "All" ? "All statuses" : x}
+                  {tr(x === "All" ? "All statuses" : x)}
                 </option>
               ))}
             </select>
             {filter !== "All" && !reports.some((x) => x.status === filter) && (
               <>
-                <p>No reports with this status.</p>
+                <p>{tr("No reports with this status.")}</p>
                 <button className="text-blue-700" onClick={() => setFilter("All")}>
-                  Show all reports
+                  {tr("Show all reports")}
                 </button>
               </>
             )}
@@ -915,30 +947,60 @@ export default function App() {
             <Badge status={r.status} />
             <h2>{r.title}</h2>
             <p>
-              CF-{r.id} · {r.date} · {r.priority} priority
+              CF-{r.id} · {r.date} · {tr("Priority")}: {tr(r.priority)}
             </p>
             {r.photo && <Photo src={r.photo} alt={r.title} />}
             <h2>{r.place}</h2>
             <p>{r.description}</p>
-            <h2>Status timeline</h2>
+            <h2>{tr("Status timeline")}</h2>
             {(r.status === "Rejected"
               ? ["Pending", "Rejected"]
               : stages.slice(0, stages.indexOf(r.status) + 1)
             ).map((s, i) => (
               <div className="step" style={{ animationDelay: `${i * 40}ms` }} key={s}>
                 <CircleCheck />
-                {s}
+                {tr(s)}
               </div>
             ))}
             {r.status === "Rejected" && (
-              <p>Reason: Duplicate of an existing maintenance request for room 204.</p>
+              <p>Reason: Duplicate of an existing maintenance request for room 204 (Sample).</p>
             )}
           </>
         )}
         {page === "Profile" && (
           <>
             <h2>{name}</h2>
-            <p className="mb-6">{role}</p>
+            <p className="mb-6">{tr(role)}</p>
+            <label>
+              {tr("Department")}
+              <select
+                className="mb-6"
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+              >
+                {departments.map((d) => (
+                  <option key={d}>{d}</option>
+                ))}
+              </select>
+            </label>
+            <fieldset className="mb-6">
+              <legend className="font-semibold mb-2">{tr("Language")}</legend>
+              <div className="flex gap-2">
+                {["English", "বাংলা"].map((lang, i) => (
+                  <button
+                    key={lang}
+                    aria-pressed={bn === !!i}
+                    className={
+                      "flex-1 rounded-xl " +
+                      (bn === !!i ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-700")
+                    }
+                    onClick={() => setBn(!!i)}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             <SoundSetting />
             <Button onClick={() => go("Login")}>Log out</Button>
           </>
@@ -949,15 +1011,17 @@ export default function App() {
               e.preventDefault();
               const data = new FormData(e.currentTarget);
               setName(String(data.get("Name") || "Alex Morgan"));
+              if (data.has("Department")) setDepartment(String(data.get("Department")));
               setRole(String(data.get("Role") || "Student"));
               go("Home");
             }}
           >
-            <h1>{page}</h1>
-            <p>Demo only. Use sample credentials.</p>
+            <h1>{tr(page)}</h1>
+            <p>{tr("Demo only. Use sample credentials.")}</p>
             {page === "Register" && (
               <>
                 <Field label="Name" />
+                <Field label="Department" options={departments} />
                 <Field label="Role" options={["Student", "Teacher", "Staff"]} />
               </>
             )}
@@ -969,7 +1033,7 @@ export default function App() {
               className="text-blue-700"
               onClick={() => go(page === "Login" ? "Register" : "Login")}
             >
-              {page === "Login" ? "Register" : "Login"}
+              {tr(page === "Login" ? "Register" : "Login")}
             </button>
           </form>
         )}
@@ -981,7 +1045,7 @@ export default function App() {
             return (
               <button key={t} className={active === t ? "active" : ""} onClick={() => go(t)}>
                 <Icon />
-                {t}
+                {tr(t)}
               </button>
             );
           })}
