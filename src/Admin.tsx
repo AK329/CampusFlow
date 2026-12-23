@@ -181,7 +181,7 @@ export const samples = Array.from({ length: 60 }, (_, age) =>
 export type Report = (typeof samples)[number] & {
   description?: string;
   photo?: string;
-  mine?: boolean;
+  owner?: string;
 };
 function curve(data: number[], w: number, h: number, max: number) {
   const dx = w / (data.length - 1);
@@ -234,7 +234,7 @@ function Plot({ data, color, id }: { data: number[]; color: string; id: number }
   );
 }
 export default function Admin() {
-  const { reports, save, announcements, publish } = useCampus();
+  const { reports, save, announcements, publish, accounts, user, assign, canManage } = useCampus();
   const [page, setPage] = useState(0),
     [collapsed, collapse] = useState(false),
     [days, setDays] = useState(30),
@@ -264,9 +264,19 @@ export default function Admin() {
       ),
     ),
     directory =
-      page === 6
-        ? [["Title", "Audience", "Published", "Message"], ...announcements]
-        : directories[page - 2];
+      page === 2
+        ? [
+            directories[0][0],
+            ...accounts.map((x) => [
+              x.name + (x.demo ? " (Demo)" : ""),
+              x.email,
+              x.role,
+              x.department,
+            ]),
+          ]
+        : page === 6
+          ? [["Title", "Audience", "Published", "Message"], ...announcements]
+          : directories[page - 2];
   function open(i: number) {
     setPage(i);
     select("");
@@ -406,7 +416,7 @@ export default function Admin() {
             <div key={p}>
               {[0, 2, 6].includes(i) && (
                 <div className="groupname">
-                  {i === 0 ? "Workspace" : i === 2 ? "Management" : "Communication"}
+                  {i === 0 ? "Workspace" : i === 2 ? "Manage" : "Communication"}
                 </div>
               )}
               <button
@@ -422,14 +432,14 @@ export default function Admin() {
         })}
         <button
           className="mobilelink"
-          title="Mobile app"
+          title="Back to App"
           onClick={() => {
             open(0);
             location.hash = "mobile";
           }}
         >
           <Smartphone />
-          <span>Mobile app</span>
+          <span>Back to App</span>
         </button>
       </aside>
       <div className="desk">
@@ -446,9 +456,16 @@ export default function Admin() {
             <span className="toolbarLabel">Notifications</span>
           </button>
           <b />
-          <div className="initials">JD</div>
+          <div className="initials">
+            {user?.name
+              .split(" ")
+              .map((x) => x[0])
+              .join("")
+              .slice(0, 2)}
+          </div>
           <div className="identity">
-            Jordan Davis<small>Administrator</small>
+            {user?.name}
+            <small>{user?.role}</small>
           </div>
           {popup && (
             <div className="panel dropdown">
@@ -754,7 +771,21 @@ export default function Admin() {
                     {directory.slice(1).map((row, i) => (
                       <tr key={i}>
                         {row.map((x, j) => (
-                          <td key={j}>{x}</td>
+                          <td key={j}>
+                            {page === 2 && j === 2 && canManage && row[1] !== user?.email ? (
+                              <select
+                                aria-label={"Role for " + row[1]}
+                                value={x}
+                                onChange={(e) => assign(row[1], e.target.value)}
+                              >
+                                {["Student", "Teacher", "Staff", "Admin"].map((role) => (
+                                  <option key={role}>{role}</option>
+                                ))}
+                              </select>
+                            ) : (
+                              x
+                            )}
+                          </td>
                         ))}
                       </tr>
                     ))}

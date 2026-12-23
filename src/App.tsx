@@ -288,6 +288,7 @@ function Description({ label = "Description" }) {
   );
 }
 export default function App() {
+  const { user } = useCampus();
   const [bn, setBn] = useState(false);
   const [splash, show] = useState(true);
   useEffect(() => {
@@ -301,27 +302,29 @@ export default function App() {
           <University />
         </article>
       ) : (
-        <Mobile bn={bn} setBn={setBn} />
+        <Mobile key={user?.email} bn={bn} setBn={setBn} />
       )}
     </Language.Provider>
   );
 }
 function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void }) {
   const tr = useText();
-  const [page, go] = useState("Home"),
+  const { user, accounts, setAccounts, login, access } = useCampus();
+  const [error, showError] = useState("");
+  const name = user?.name || "",
+    role = user?.role || "";
+  const [page, go] = useState(user ? "Home" : "Login"),
     [cat, setCat] = useState("Classroom"),
     [chosen, select] = useState(samples[0]),
     [filter, setFilter] = useState("All"),
     [notice, setNotice] = useState<string[]>([]),
-    [name, setName] = useState("Alex Morgan"),
-    [role, setRole] = useState("Student"),
     [photo, setPhoto] = useState("");
   const { reports: all, save, announcements: posted } = useCampus();
   const notices = posted
     .filter((n) => n[1] === "Everyone" || n[1] === (role === "Student" ? "All students" : "Staff"))
     .map((n) => [n[0], n[2], n[3]]);
   const submitted = all
-    .filter((x) => x.mine)
+    .filter((x) => x.owner === user?.email)
     .map((x) => ({
       ...x,
       id: Number(x.id.slice(3)),
@@ -343,7 +346,7 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
         category: cat,
         building,
         room: parts.join(" · "),
-        mine: true,
+        owner: user?.email,
         user: name,
         age: 0,
         team: "",
@@ -352,7 +355,7 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
       ...all,
     ]);
   }
-  const profiles = useRef(new Map<string, { name: string; role: string; department: string }>());
+
   const auth = ["Login", "Register"].includes(page),
     emergency = cat === "Emergency",
     active =
@@ -370,7 +373,7 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
     [kind, setKind] = useState(types[0]),
     [area, setArea] = useState("All locations"),
     [location, setLocation] = useState(""),
-    [department, setDepartment] = useState("CSE");
+    [department, setDepartment] = useState(user?.department || "CSE");
   const lab = cat === "Lab Equipment",
     places = ["All locations", ...new Set(items.map((x) => x.place))],
     current = items.find((x) => x.id === id)!,
@@ -1015,7 +1018,12 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
               <select
                 className="mb-6"
                 value={department}
-                onChange={(e) => setDepartment(e.target.value)}
+                onChange={(e) => {
+                  setDepartment(e.target.value);
+                  setAccounts(
+                    accounts.map((x) => (x === user ? { ...x, department: e.target.value } : x)),
+                  );
+                }}
               >
                 {departments.map((d) => (
                   <option key={d}>{d}</option>
@@ -1041,7 +1049,16 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
               </div>
             </fieldset>
             <SoundSetting />
-            <Button onClick={() => go("Login")}>Log out</Button>
+            {access && <Button onClick={() => (window.location.hash = "admin")}>Admin Panel</Button>}
+            <div className="mt-4" />
+            <Button
+              onClick={() => {
+                window.location.hash = "mobile";
+                login("");
+              }}
+            >
+              Log out
+            </Button>
           </>
         )}
         {auth && (
@@ -1050,17 +1067,25 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
               e.preventDefault();
               const data = new FormData(e.currentTarget);
               const email = String(data.get("Campus email")).trim().toLowerCase();
-              if (page === "Register")
-                profiles.current.set(email, {
-                  name: String(data.get("Name")),
-                  role: String(data.get("Role")),
-                  department: String(data.get("Department")),
-                });
-              const profile = profiles.current.get(email);
-              setName(profile?.name ?? "Alex Morgan");
-              setRole(profile?.role ?? "Student");
-              setDepartment(profile?.department ?? "CSE");
-              go("Home");
+              const password = String(data.get("Password"));
+              const existing = accounts.find((x) => x.email === email);
+              if (page === "Register") {
+                if (existing) return showError("Email already registered.");
+                setAccounts([
+                  ...accounts,
+                  {
+                    email,
+                    password,
+                    name: String(data.get("Name")),
+                    role: "Student",
+                    department: String(data.get("Department")),
+                    demo: false,
+                  },
+                ]);
+              } else if (!existing || password !== existing.password)
+                return showError("Check your email and password.");
+              window.location.hash = "mobile";
+              login(email);
             }}
           >
             <h1>{tr(page)}</h1>
@@ -1069,34 +1094,38 @@ function Mobile({ bn, setBn }: { bn: boolean; setBn: (value: boolean) => void })
               <>
                 <Field label="Name" />
                 <Field label="Department" options={departments} />
-                <fieldset>
-                  <legend className="font-semibold mb-2">{tr("Role")}</legend>
-                  <div className="grid grid-cols-3 gap-2">
-                    {["Student", "Teacher", "Staff"].map((choice) => (
-                      <label key={choice} className="roleChoice">
-                        <input
-                          type="radio"
-                          name="Role"
-                          value={choice}
-                          defaultChecked={choice === "Student"}
-                        />
-                        {tr(choice)}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
               </>
             )}
             <Field label="Campus email" type="email" />
             <Field label="Password" type="password" />
+            {error && <p role="alert">{error}</p>}
             <Button>{page}</Button>
             <button
               type="button"
               className="text-blue-700"
-              onClick={() => go(page === "Login" ? "Register" : "Login")}
+              onClick={() => {
+                showError("");
+                go(page === "Login" ? "Register" : "Login");
+              }}
             >
               {tr(page === "Login" ? "Register" : "Login")}
             </button>
+            {page === "Login" && (
+              <div className="demo">
+                <strong>Demo accounts</strong>
+                <p>
+                  Password: <b>demo123</b>
+                </p>
+                {accounts
+                  .filter((x) => x.demo)
+                  .map((x) => (
+                    <div key={x.email}>
+                      {x.email}
+                      <b>{tr(x.role)}</b>
+                    </div>
+                  ))}
+              </div>
+            )}
           </form>
         )}
       </main>
