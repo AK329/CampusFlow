@@ -261,3 +261,26 @@
     }
   }
 }
+.toggle {
+  appearance: none;
+  width: 52px;
+  height: 30px;
+  padding: 3px;
+  border: none;
+  border-radius: 20px;
+  background: #75839a;
+}
+.toggle:checked {
+  background: var(--blue);
+}
+.toggle:before {
+  content: "";
+  display: block;
+  background: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+}
+.toggle:checked:before {
+  transform: translateX(22px);
+}

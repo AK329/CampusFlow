@@ -18,6 +18,7 @@ import {
   BatteryFull,
   CircleCheck,
   Camera,
+  Phone,
 } from "lucide-react";
 const tabs = ["Home", "My Reports", "Notifications", "Profile"],
   categories = ["Lost & Found", "Lab Equipment", "Classroom", "Security"],
@@ -103,6 +104,41 @@ function Field({ label, options, type = "text" }: any) {
 function Badge({ status }: any) {
   return <span className="badge">{status}</span>;
 }
+const types = ["All categories", "Electronics", "Personal items", "Cards", "Other"];
+const initialItems = [
+  ["Student ID", "Cards", "Main Library", "Lost near the printers.", ""],
+  ["Navy jacket", "Personal items", "West Hall", "Left in the lecture theatre.", ""],
+  [
+    "Wireless earbuds",
+    "Electronics",
+    "Main Library",
+    "White charging case at the study desks.",
+    "",
+  ],
+  ["Canvas backpack", "Personal items", "Dining Commons", "Blue backpack with side pockets.", ""],
+  ["Silver watch", "Personal items", "West Hall", "Near the stairs.", "Under Review"],
+  ["USB drive", "Electronics", "Main Library", "Black flash drive.", "Approved"],
+  ["Water bottle", "Personal items", "Dining Commons", "Insulated steel bottle.", "Rejected"],
+].map(([title, kind, place, description, claim], id) => ({
+  title,
+  kind,
+  place,
+  description,
+  claim,
+  id,
+  own: false,
+  side: id < 2 ? "Lost" : "Found",
+  photo: "",
+  date: `May ${18 - id}`,
+}));
+function Description({ label = "Description" }) {
+  return (
+    <label>
+      {label}
+      <textarea name="Description" required rows={3} />
+    </label>
+  );
+}
 export default function App() {
   const [page, go] = useState("Home"),
     [cat, setCat] = useState("Classroom"),
@@ -123,10 +159,54 @@ export default function App() {
           : tabs.includes(page)
             ? page
             : "Home";
+  const [tab, setTab] = useState("Lost"),
+    [items, setItems] = useState(initialItems),
+    [id, setId] = useState(0),
+    [query, setQuery] = useState(""),
+    [kind, setKind] = useState(types[0]),
+    [area, setArea] = useState("All locations"),
+    [location, setLocation] = useState(""),
+    [number, setNumber] = useState(""),
+    [securityNumber, setSecurityNumber] = useState("");
+  const lab = cat === "Lab Equipment",
+    places = ["All locations", ...new Set(items.map((x) => x.place))],
+    current = items.find((x) => x.id === id)!,
+    visible = items.filter((x) =>
+      tab === "My claims"
+        ? x.claim
+        : x.side === tab &&
+          (area === places[0] || x.place === area) &&
+          (kind === types[0] || x.kind === kind) &&
+          `${x.title} ${x.place} ${x.description}`
+            .toLowerCase()
+            .includes(query.trim().toLowerCase()),
+    );
+  const back: Record<string, string> = {
+    "Item details": "Lost & Found",
+    "Report item": "Lost & Found",
+    "Claim item": "Item details",
+    "Claim status": "Lost & Found",
+  };
+  const attachment = (
+    <>
+      <label>
+        <Camera className="inline" /> {cat === "Security" ? "Photo evidence" : "Photo"} (optional)
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) =>
+            setPhoto(e.target.files?.[0] ? URL.createObjectURL(e.target.files[0]) : "")
+          }
+        />
+      </label>
+      {photo && <img src={photo} alt="Attachment" />}
+    </>
+  );
   function start(c: string) {
     setCat(c);
     setPhoto("");
-    go("Report");
+    setLocation("");
+    go(c === "Lost & Found" ? c : "Report");
   }
   function details(item: typeof r) {
     select(item);
@@ -174,7 +254,10 @@ export default function App() {
           </div>
         ) : (
           <div className="flex items-center gap-3 mb-5">
-            <button aria-label="Back" onClick={() => go(active === page ? "Home" : active)}>
+            <button
+              aria-label="Back"
+              onClick={() => go(back[page] ?? (active === page ? "Home" : active))}
+            >
               <ArrowLeft />
             </button>
             <h1>{page === "Report" ? cat + " Report" : page}</h1>
@@ -241,7 +324,326 @@ export default function App() {
             <p>{notice[2]}</p>
           </>
         )}
-        {page === "Report" && (
+        {page === "Lost & Found" && (
+          <>
+            <div className="flex gap-2 mb-3">
+              {["Lost", "Found", "My claims"].map((x) => (
+                <button
+                  key={x}
+                  className={
+                    "flex-1 rounded-xl " +
+                    (tab === x ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-700")
+                  }
+                  onClick={() => setTab(x)}
+                >
+                  {x}
+                </button>
+              ))}
+            </div>
+            {tab !== "My claims" && (
+              <>
+                <input
+                  type="search"
+                  placeholder="Search items or locations"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                <div className="flex gap-2 mb-4">
+                  {[types, places].map((list, i) => (
+                    <select
+                      key={i}
+                      aria-label={i ? "Location" : "Category"}
+                      value={i ? area : kind}
+                      onChange={(e) => (i ? setArea : setKind)(e.target.value)}
+                    >
+                      {list.map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
+                    </select>
+                  ))}
+                </div>
+                <Button
+                  onClick={() => {
+                    setPhoto("");
+                    go("Report item");
+                  }}
+                >
+                  Report item
+                </Button>
+              </>
+            )}
+            <h2>{tab === "My claims" ? "Claim status" : tab + " items"}</h2>
+            {!visible.length && <p>No matching items. Try another search or filter.</p>}
+            {visible.map((x) => (
+              <Card
+                key={x.id}
+                onClick={() => {
+                  setId(x.id);
+                  go(tab === "My claims" ? "Claim status" : "Item details");
+                }}
+              >
+                <i>
+                  <Search />
+                </i>
+                <div>
+                  {x.title}
+                  <small>
+                    {x.place} · {x.date}
+                  </small>
+                  {x.claim && <Badge status={x.claim} />}
+                </div>
+              </Card>
+            ))}
+          </>
+        )}
+        {page === "Report item" && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const d = new FormData(e.currentTarget),
+                g = (k: string) => String(d.get(k));
+              const item = {
+                id: items.length,
+                title: g("Item name"),
+                side: g("Report as"),
+                kind: g("Category"),
+                place: g("Location"),
+                date: g("Date"),
+                description: g("Description"),
+                photo,
+                claim: "",
+                own: true,
+              };
+              setItems([item, ...items]);
+              setTab(item.side);
+              setQuery("");
+              setArea(places[0]);
+              setKind(types[0]);
+              setId(item.id);
+              go("Item details");
+            }}
+          >
+            <Field label="Report as" options={[tab, tab === "Lost" ? "Found" : "Lost"]} />
+            <Field label="Item name" />
+            <Field label="Category" options={types.slice(1)} />
+            <Field label="Location" />
+            <Field label="Date" type="date" />
+            <Description />
+            {attachment}
+            <Button>Post item</Button>
+          </form>
+        )}
+        {page === "Item details" && (
+          <>
+            <Badge status={current.side} />
+            <h2>{current.title}</h2>
+            <p>
+              {current.kind} · {current.date}
+            </p>
+            {current.photo && <img src={current.photo} alt={current.title} />}
+            <h2>{current.place}</h2>
+            <p className="mb-5">{current.description}</p>
+            {current.own ? (
+              <Badge status="Your listing" />
+            ) : (
+              current.side === "Found" && (
+                <Button onClick={() => go(current.claim ? "Claim status" : "Claim item")}>
+                  {current.claim ? "View claim status" : "Claim item"}
+                </Button>
+              )
+            )}
+          </>
+        )}
+        {page === "Claim item" && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setItems(items.map((x) => (x.id === id ? { ...x, claim: "Submitted" } : x)));
+              go("Claim status");
+            }}
+          >
+            <h2>{current.title}</h2>
+            <Field label="Campus email" type="email" />
+            <Field label="When did you lose it?" type="date" />
+            <Description label="Describe unique marks or other proof of ownership" />
+            <Button>Submit claim</Button>
+          </form>
+        )}
+        {page === "Claim status" && (
+          <>
+            <h2>{current.title}</h2>
+            <Badge status={current.claim} />
+            <p className="my-5">
+              {
+                (
+                  {
+                    Submitted: "Your claim is waiting for review.",
+                    "Under Review": "The lost property team is checking your proof of ownership.",
+                    Approved:
+                      "Bring your student or staff ID to the library service desk for collection.",
+                    Rejected: "The identifying details did not match the item.",
+                  } as Record<string, string>
+                )[current.claim]
+              }
+            </p>
+            <Button
+              onClick={() => {
+                setTab("My claims");
+                go("Lost & Found");
+              }}
+            >
+              My claims
+            </Button>
+          </>
+        )}
+        {page === "Report" && cat !== "Classroom" && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (emergency && ["Locating…", "Unavailable"].includes(location)) return;
+              if (
+                emergency &&
+                !confirm("Confirm demo alert? No emergency services will be contacted.")
+              )
+                return;
+              const d = new FormData(e.currentTarget),
+                g = (k: string) => String(d.get(k));
+              const item = {
+                id: reports[0].id + 1,
+                status: "Pending",
+                date: "Today",
+                photo,
+                title: lab
+                  ? g("Equipment") + " · " + g("Problem")
+                  : g(emergency ? "Emergency type" : "Concern type"),
+                place: lab
+                  ? g("Lab") + " · Room " + g("Room")
+                  : emergency
+                    ? location || "Location not shared"
+                    : g("Location"),
+                priority: lab ? g("Urgency") : emergency ? "Urgent" : "Normal",
+                description: lab ? "Asset tag: " + g("Asset tag") : g("Description"),
+              };
+              setReports([item, ...reports]);
+              select(item);
+              setFilter("All");
+              go("Report submitted");
+            }}
+          >
+            {emergency ? (
+              <>
+                <p>Demo alerts do not reach responders. For immediate help, call directly.</p>
+                <a className="primary danger font-bold" href="tel:999">
+                  <Phone />
+                  Call 999
+                </a>
+                {securityNumber ? (
+                  <a className="primary font-bold" href={"tel:" + securityNumber}>
+                    <Phone />
+                    Call Campus Security
+                  </a>
+                ) : (
+                  <label>
+                    Campus Security number
+                    <input
+                      type="tel"
+                      placeholder="Enter verified campus number"
+                      onChange={(e) => setNumber(e.target.value)}
+                    />
+                  </label>
+                )}
+                {!securityNumber && (
+                  <button
+                    type="button"
+                    className="primary disabled:opacity-50"
+                    disabled={!/^\+?[0-9 ]{3,18}$/.test(number.trim())}
+                    onClick={() => setSecurityNumber(number.trim())}
+                  >
+                    Set Campus Security number
+                  </button>
+                )}
+                <Field
+                  label="Emergency type"
+                  options={["Medical", "Fire", "Threat to safety", "Accident", "Other"]}
+                />
+                <Description />
+                <label className="flex items-center justify-between">
+                  Share location
+                  <input
+                    className="toggle"
+                    role="switch"
+                    type="checkbox"
+                    checked={!!location}
+                    onChange={(e) => {
+                      if (!e.target.checked) {
+                        setLocation("");
+                        return;
+                      }
+                      setLocation("Locating…");
+                      const fail = () =>
+                        setLocation((old) => (old === "Locating…" ? "Unavailable" : old));
+                      if (!navigator.geolocation) return fail();
+                      navigator.geolocation.getCurrentPosition(
+                        ({ coords }) =>
+                          setLocation((old) =>
+                            old === "Locating…"
+                              ? coords.latitude.toFixed(5) + ", " + coords.longitude.toFixed(5)
+                              : old,
+                          ),
+                        fail,
+                        { timeout: 8000 },
+                      );
+                    }}
+                  />
+                </label>
+                {location && (
+                  <small>
+                    {location === "Unavailable"
+                      ? "Location unavailable. Turn off sharing and describe your location above."
+                      : location}
+                  </small>
+                )}
+              </>
+            ) : lab ? (
+              <>
+                <Field label="Lab" />
+                <Field label="Room" />
+                <Field label="Equipment" />
+                <Field
+                  label="Problem"
+                  options={["Damaged", "Not Working", "Missing", "Needs Maintenance"]}
+                />
+                <Field label="Asset tag" />
+                <Field label="Urgency" options={["Normal", "Low", "High", "Urgent"]} />
+              </>
+            ) : (
+              <>
+                <p className="bg-blue-50 rounded-xl p-4">
+                  Intended audience: you and Campus Security only. This demo keeps reports in this
+                  browser session and does not send them to staff. Avoid sensitive evidence.
+                </p>
+                <Field
+                  label="Concern type"
+                  options={[
+                    "Suspicious activity",
+                    "Theft",
+                    "Harassment",
+                    "Unauthorized access",
+                    "Vandalism",
+                    "Other",
+                  ]}
+                />
+                <Field label="Location" />
+                <Description />
+              </>
+            )}
+            {attachment}
+            {!emergency || !["Locating…", "Unavailable"].includes(location) ? (
+              <Button danger={emergency}>{emergency ? "Send Alert" : "Submit report"}</Button>
+            ) : null}
+          </form>
+        )}
+        {page === "Report" && cat === "Classroom" && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
