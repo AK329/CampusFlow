@@ -235,6 +235,7 @@ function Plot({ data, color, id }: { data: number[]; color: string; id: number }
 }
 export default function Admin() {
   const { reports, save, announcements, publish, accounts, user, assign, canManage } = useCampus();
+  const [drawer, setDrawer] = useState(false);
   const [page, setPage] = useState(0),
     [collapsed, collapse] = useState(false),
     [days, setDays] = useState(30),
@@ -278,6 +279,7 @@ export default function Admin() {
           ? [["Title", "Audience", "Published", "Message"], ...announcements]
           : directories[page - 2];
   function open(i: number) {
+    setDrawer(false);
     setPage(i);
     select("");
     set({});
@@ -335,7 +337,7 @@ export default function Admin() {
           </button>
         )}
       </div>
-      <table>
+      <table className="reportList">
         <thead>
           <tr>
             {["Report ID", "Issue", "Category", "Priority", "Status", "Date", ""].map((x) => (
@@ -404,8 +406,11 @@ export default function Admin() {
         )
           feedback();
       }}
-      className={"admin " + (collapsed ? "mini" : "")}
+      className={"admin " + (drawer ? "drawer " : "") + (collapsed ? "mini" : "")}
     >
+      {drawer && (
+        <button className="shade" aria-label="Close menu" onClick={() => setDrawer(false)} />
+      )}
       <aside>
         <div className="logo">
           <University />
@@ -444,12 +449,17 @@ export default function Admin() {
       </aside>
       <div className="desk">
         <div className="toolbar">
-          <button aria-label="Toggle sidebar" onClick={() => collapse(!collapsed)}>
+          <button
+            aria-label="Toggle sidebar"
+            onClick={() =>
+              matchMedia("(max-width:1060px)").matches ? setDrawer(true) : collapse(!collapsed)
+            }
+          >
             <PanelLeft />
             <span className="toolbarLabel">Menu</span>
           </button>
           <b />
-          Administration <ChevronRight />
+          <span className="crumb">Administration</span> <ChevronRight />
           <span>{r ? "Report details" : pages[page]}</span>
           <button className="alerts" aria-label="Notifications" onClick={() => pop(!popup)}>
             <Bell />
@@ -771,7 +781,7 @@ export default function Admin() {
                     {directory.slice(1).map((row, i) => (
                       <tr key={i}>
                         {row.map((x, j) => (
-                          <td key={j}>
+                          <td key={j} data-label={directory[0][j]}>
                             {page === 2 && j === 2 && canManage && row[1] !== user?.email ? (
                               <select
                                 aria-label={"Role for " + row[1]}
